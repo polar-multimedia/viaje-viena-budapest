@@ -1,0 +1,355 @@
+(function(){
+"use strict";
+const T = window.TRIP, PASS = window.PASSPORT;
+const {TRAVELERS,WHOK,P,NEAR,HI,BG,OPTBG,WX,DAYWX,FLIGHTS,SEATS,DAYS,OPTROUTES,DEFOPT,HOTELS,OPERA,POLLS,EX,EXCAT,BUDGET,INFO} = T;
+const ALLK = ["theo","fortuna","salo","arel"];
+const CITYCOL = {vie:"var(--vie)", bud:"var(--bud)", reg:"var(--reg)"};
+const CITYHEX = {vie:"#b9a7ff", bud:"#5fe0c2", reg:"#ffc46b"};
+
+/* ---------- utilidades ---------- */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls = {get(k,d){try{const v=localStorage.getItem("vb27."+k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set(k,v){try{localStorage.setItem("vb27."+k,JSON.stringify(v))}catch(e){}}};
+const fmtE = n=>Math.round(n).toLocaleString("es-MX")+" €";
+const km = (a,b)=>{const r=Math.PI/180,dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1])*r;const h=Math.sin(dLa/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)**2;return 12742*Math.asin(Math.sqrt(h));};
+const gmSearch = (lat,lon,q)=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q?q:lat+","+lon);
+const gmDir = (pts,mode)=>{ const e=encodeURIComponent; if(pts.length<2) return gmSearch(pts[0][0],pts[0][1]); return "https://www.google.com/maps/dir/?api=1&travelmode="+mode+"&origin="+e(pts[0].join(","))+"&destination="+e(pts[pts.length-1].join(","))+(pts.length>2?"&waypoints="+e(pts.slice(1,-1).slice(0,9).map(p=>p.join(",")).join("|")):""); };
+function toast(t){ const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
+const FLAGS={at:["Austria",["#C8102E","#FFFFFF","#C8102E"]],hu:["Hungría",["#CE2939","#FFFFFF","#477050"]],sk:["Eslovaquia",["#FFFFFF","#0B4EA2","#EE1C25"]],nl:["Países Bajos",["#AE1C28","#FFFFFF","#21468B"]],mx:["México",["#006847","#FFFFFF","#CE1126"],1]};
+function flag(c,w,h){ const F=FLAGS[c]; if(!F) return ""; const [a,b,d]=F[1], v=F[2];
+  const r=v?'<rect width="1" height="3" fill="'+a+'"/><rect x="1" width="1" height="3" fill="'+b+'"/><rect x="2" width="1" height="3" fill="'+d+'"/>':'<rect width="3" height="1" fill="'+a+'"/><rect y="1" width="3" height="1" fill="'+b+'"/><rect y="2" width="3" height="1" fill="'+d+'"/>';
+  return '<svg class="flag" viewBox="0 0 3 3" preserveAspectRatio="none" width="'+w+'" height="'+h+'" role="img" aria-label="'+F[0]+'">'+r+'</svg>'; }
+function avatar(k,size){ const t=TRAVELERS[k]; return '<span class="av" style="background:'+t.color+';'+(size?'width:'+size+'px;height:'+size+'px':'')+'">'+t.name[0]+'</span>'; }
+
+/* ---------- estado ---------- */
+let me = ls.get("me",null), curDay = (()=>{const t=new Date();return (t.getFullYear()===2027&&t.getMonth()===3&&t.getDate()>=6&&t.getDate()<=19)?t.getDate():7;})();
+let sel = null;
+let votes = ls.get("votes",{});           // {traveler:{pollId:value}}  — local hasta conectar la base compartida
+let got = ls.get("got",{});               // {placeId: timestamp}
+let demo = ls.get("demo",false);
+let walk = ls.get("walk",{});              // {fecha:{km:0}}
+let pos = null, watchId = null, lastPt = null;
+
+/* ---------- fondo ---------- */
+let bgFront = $("#bgA"), bgBack = $("#bgB"), bgCur = "";
+function setBg(name){ if(!name||name===bgCur) return; bgCur=name; bgBack.style.backgroundImage='url("img/'+name+'.webp")';
+  bgBack.classList.add("on"); bgFront.classList.remove("on"); [bgFront,bgBack]=[bgBack,bgFront]; }
+
+/* ---------- bienvenida y PIN ---------- */
+function hashPin(p){ let h=2166136261; for(const c of ("vb27"+p)){ h^=c.charCodeAt(0); h=Math.imul(h,16777619);} return (h>>>0).toString(36); }
+function welcome(){
+  const w=$("#welcome"); w.hidden=false;
+  w.innerHTML='<h1>Su viaje empieza aquí.</h1><p>Viena, Budapest y la ruta entre las dos. Elige tu nombre para entrar.</p><div class="people">'+ALLK.map(k=>'<button type="button" data-k="'+k+'">'+avatar(k,40)+'<span><b>'+TRAVELERS[k].name+'</b><small>'+TRAVELERS[k].note+'</small></span></button>').join("")+'</div>';
+  w.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>pinScreen(b.dataset.k)));
+}
+function pinScreen(k){
+  const w=$("#welcome"), saved=ls.get("pin."+k,null), creating=!saved; let buf="", first=null;
+  const draw=(msg)=>{ w.innerHTML='<div class="pin-pad"><p style="margin:0 0 4px">'+avatar(k,34)+'</p><h1 style="font-size:34px">'+(creating?(first?'Confirma tu PIN':'Crea tu PIN'):'Hola, '+TRAVELERS[k].name)+'</h1><p>'+(msg||(creating?'Cuatro números. Lo usarás cada vez que entres.':'Escribe tu PIN de cuatro números.'))+'</p><div class="pin-dots">'+[0,1,2,3].map(i=>'<i class="'+(i<buf.length?'f':'')+'"></i>').join("")+'</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,"←",0,"×"].map(n=>'<button type="button" data-n="'+n+'" aria-label="'+n+'">'+n+'</button>').join("")+'</div><p class="note">Vista previa: el PIN se guarda solo en este teléfono. En la versión final llega la liga a tu correo y el PIN protege tus reservaciones y boletos.</p></div>';
+    w.querySelectorAll("[data-n]").forEach(b=>b.addEventListener("click",()=>press(b.dataset.n))); };
+  const press=n=>{ if(n==="×"){ welcome(); return; } if(n==="←"){ buf=buf.slice(0,-1); draw(); return; } if(buf.length<4) buf+=n; draw();
+    if(buf.length===4) setTimeout(()=>{ if(creating){ if(!first){ first=buf; buf=""; draw(); } else if(first===buf){ ls.set("pin."+k,hashPin(buf)); enter(k); } else { first=null; buf=""; draw("No coinciden. Vuelve a crearlo."); } }
+      else if(hashPin(buf)===saved) enter(k); else { buf=""; draw("PIN incorrecto. Intenta otra vez."); } },180); };
+  draw();
+}
+function enter(k){ me=k; ls.set("me",k); $("#welcome").hidden=true; sel=null; header(); renderAll(); }
+function header(){ if(!me) return; const t=TRAVELERS[me]; $("#meAv").textContent=t.name[0]; $("#meAv").style.background=t.color; $("#meName").textContent=t.name; }
+$("#meBtn").addEventListener("click",welcome);
+
+/* ---------- ruteo ---------- */
+const TABS=["plan","mapa","pasaporte","explorar","votar","viaje"];
+function route(){
+  let h=(location.hash||"").slice(1); if(!TABS.includes(h)) h="plan";
+  TABS.forEach(t=>$("#s-"+t).hidden=t!==h);
+  document.querySelectorAll("nav.bar a").forEach(a=>a.getAttribute("href")==="#"+h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  ({plan:renderPlan,mapa:renderMapa,pasaporte:renderPass,explorar:renderEx,votar:renderVotes,viaje:renderViaje})[h]();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+function renderAll(){ route(); }
+
+/* ---------- votos (locales por ahora) ---------- */
+function allVotes(){ return Object.entries(votes).map(([k,v])=>Object.assign({traveler:k},v)); }
+function tally(p){ const c={}; p.options.forEach(([id])=>c[id]=0); allVotes().forEach(v=>{ const x=v[p.id]; if(p.type==="single"){ if(x) c[x]++; } else (x||[]).forEach(y=>c[y]=(c[y]||0)+1); }); return c; }
+function leading(pid){ const p=POLLS.find(x=>x.id===pid); if(!p) return null; const c=tally(p); let b=null,n=0; p.options.forEach(([id,l])=>{ if(c[id]>n){n=c[id];b={id,label:l,n};} }); return b; }
+function dayChoice(d){ if(!d.poll) return null; const l=leading(d.poll); return l?l.id:DEFOPT[d.poll]; }
+
+/* ---------- filtros del plan ---------- */
+function selSet(){ return sel || new Set(me?[me]:ALLK); }
+function visible(s){ const S=selSet(); return (WHOK[s.who]||ALLK).some(k=>S.has(k)); }
+function dayStops(d){ let st=d.stops.filter(visible); if(d.poll){ const ch=dayChoice(d); st=st.filter(s=>s.opt===ch); } return st; }
+function dayCost(d){ let s=0, any=false; dayStops(d).forEach(x=>{ if(typeof x.c==="number"){ s+=x.c; any=true; } }); return any?s:null; }
+function dayBg(d){ if(d.poll){ const ch=dayChoice(d); return OPTBG[ch]||BG[d.d]; } return BG[d.d]; }
+
+/* ---------- datos en vivo ---------- */
+const WXCODE = c=>c===0?"Despejado":c<=2?"Parcialmente nublado":c===3?"Nublado":c<=48?"Niebla":c<=57?"Llovizna":c<=67?"Lluvia":c<=77?"Nieve":c<=82?"Chubascos":c<=86?"Nieve":"Tormenta";
+const wxCache = {};
+async function liveWx(key){
+  if(wxCache[key]) return wxCache[key]; const w=WX[key];
+  try{ const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+w.lat+"&longitude="+w.lon+"&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=16");
+    const j=await r.json(); wxCache[key]=j; return j; }catch(e){ return null; }
+}
+let fx=null;
+async function liveFx(){ if(fx) return fx;
+  try{ const r=await fetch("https://api.frankfurter.app/latest?from=EUR&to=MXN,HUF,USD"); if(!r.ok) throw 0; fx=(await r.json()).rates; }
+  catch(e){ try{ const r=await fetch("https://open.er-api.com/v6/latest/EUR"); const j=await r.json(); fx=j&&j.rates?{MXN:j.rates.MXN,HUF:j.rates.HUF,USD:j.rates.USD}:null; }catch(e2){ fx=null; } }
+  return fx; }
+function tripDate(d){ return "2027-04-"+String(d).padStart(2,"0"); }
+async function fillWx(el, d){
+  const key=DAYWX[d.d], w=WX[key], j=await liveWx(key); if(!el.isConnected) return;
+  let fore=""; if(j&&j.daily){ const i=j.daily.time.indexOf(tripDate(d.d)); if(i>=0) fore='<div class="sub">Pronóstico: '+Math.round(j.daily.temperature_2m_max[i])+'° / '+Math.round(j.daily.temperature_2m_min[i])+'° · '+WXCODE(j.daily.weather_code[i])+'</div>'; }
+  const now = j&&j.current ? '<div class="sub" style="margin-top:6px"><span class="live">Ahora en '+w.name+': '+Math.round(j.current.temperature_2m)+'° · '+WXCODE(j.current.weather_code)+'</span></div>' : '';
+  el.innerHTML='<div class="lab">Clima · '+w.name+'</div><div class="big">'+w.avg[0]+'°<span style="font-size:18px;color:var(--muted)"> / '+w.avg[1]+'°</span></div>'+(fore||'<div class="sub">Promedio de abril</div>')+now;
+}
+async function fillFx(el){ const r=await liveFx(); if(!el.isConnected) return;
+  el.innerHTML='<div class="lab">Tipo de cambio</div>'+(r?'<div class="big" style="font-size:26px">1 € = '+r.MXN.toFixed(2)+'<span style="font-size:15px;color:var(--muted)"> MXN</span></div><div class="sub">1 € = '+Math.round(r.HUF)+' forintos</div><div class="sub" style="margin-top:6px"><span class="live">Tipo de cambio de hoy</span></div>':'<div class="sub">Sin conexión. 1 € ≈ 366 HUF</div>'); }
+function countdown(){ const ms=new Date(T.START)-new Date(); if(ms>0){ const d=Math.ceil(ms/864e5); return '<div class="lab">Faltan</div><div class="big">'+d+'</div><div class="sub">días para despegar · KL 686</div>'; }
+  const end=new Date("2027-04-19T23:59:00-06:00"); if(new Date()<end){ return '<div class="lab">Día del viaje</div><div class="big">'+(Math.floor(-ms/864e5)+1)+' / 14</div><div class="sub">¡Disfrútenlo!</div>'; }
+  return '<div class="lab">Viaje</div><div class="mid">Terminado</div><div class="sub">Que regresen las fotos.</div>'; }
+
+/* ---------- pasos (GPS mientras la app está abierta) ---------- */
+const today = ()=>new Date().toISOString().slice(0,10);
+function walkToday(){ return walk[today()]||{km:0,manual:0}; }
+function stepsToday(){ const w=walkToday(); return w.manual?w.manual:Math.round(w.km*1312); }
+function kcal(steps){ return Math.round(steps*0.042); }
+const GOAL=12000;
+function stepsTile(){ const s=stepsToday(), pct=Math.min(100,Math.round(s/GOAL*100));
+  return '<div class="lab">Reto del día · '+GOAL.toLocaleString("es-MX")+' pasos</div><div class="big">'+s.toLocaleString("es-MX")+'</div><div class="sub">≈ '+kcal(s)+' kcal · '+(walkToday().km||0).toFixed(1)+' km con la app abierta</div><div class="prog"><i style="width:'+pct+'%"></i></div><div class="row"><button type="button" class="chip '+(watchId!=null?'':'pri')+'" data-act="gps">'+(watchId!=null?'<span class="live">Explorando</span>':'Iniciar exploración')+'</button><button type="button" class="chip" data-act="steps">Anotar pasos del celular</button></div>'; }
+function startGps(){
+  if(!("geolocation" in navigator)){ toast("Este teléfono no comparte ubicación"); return; }
+  if(watchId!=null){ navigator.geolocation.clearWatch(watchId); watchId=null; toast("Exploración en pausa"); refreshLive(); return; }
+  watchId=navigator.geolocation.watchPosition(p=>{
+    pos=[p.coords.latitude,p.coords.longitude];
+    if(p.coords.accuracy<=35){ if(lastPt){ const d=km(lastPt,pos); if(d>0.006&&d<0.4){ const w=walkToday(); w.km=(w.km||0)+d; walk[today()]=w; ls.set("walk",walk); } } lastPt=pos; }
+    checkNearby(); refreshLive();
+  },e=>{ toast(e.code===1?"Permite la ubicación para sumar pasos y sellos":"No se pudo leer la ubicación"); watchId=null; refreshLive(); },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+  toast("Exploración activa: suma pasos y busca sellos cerca");
+  refreshLive();
+}
+function stepsSheet(){
+  sheet('<h2>Tus pasos de hoy</h2><p>Abre Salud (iPhone) o Fit (Android), copia los pasos de hoy y escríbelos aquí. Así el reto cuenta todo el día, aunque la app haya estado cerrada.</p><input id="stIn" inputmode="numeric" pattern="[0-9]*" placeholder="Por ejemplo 14 250" style="width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:20px;margin:8px 0"><div class="row"><button type="button" class="chip pri" id="stOk">Guardar</button></div>');
+  $("#stOk").addEventListener("click",()=>{ const n=parseInt(($("#stIn").value||"").replace(/\D/g,""),10); if(n>0){ const w=walkToday(); w.manual=n; walk[today()]=w; ls.set("walk",walk); closeSheet(); toast("Pasos guardados"); refreshLive(); } });
+}
+function refreshLive(){ document.querySelectorAll("[data-live=steps]").forEach(el=>{ el.innerHTML=stepsTile(); bindActs(el); }); if(!$("#s-pasaporte").hidden) renderPass(); if(map.big&&!$("#s-mapa").hidden) drawMe(map.big); }
+function bindActs(root){ root.querySelectorAll("[data-act=gps]").forEach(b=>b.addEventListener("click",startGps)); root.querySelectorAll("[data-act=steps]").forEach(b=>b.addEventListener("click",stepsSheet)); }
+
+/* ---------- pasaporte ---------- */
+const PMAP = Object.fromEntries(PASS.map(x=>[x.id,x]));
+const RAR = {1:"Común",2:"Raro",3:"Legendario"};
+function placeLL(id){ return P[id]?[P[id][1],P[id][2]]:null; }
+function distTo(id){ if(!pos) return null; const ll=placeLL(id); return ll?km(pos,ll)*1000:null; }
+function inRange(id){ const d=distTo(id), s=PMAP[id]; return d!=null&&s&&d<=s.r; }
+let nearAnnounced = {};
+function checkNearby(){ PASS.forEach(s=>{ if(!got[s.id]&&inRange(s.id)&&!nearAnnounced[s.id]){ nearAnnounced[s.id]=1; toast("¡Hay un sello cerca: "+P[s.id][0]+"!"); if(navigator.vibrate) navigator.vibrate([60,40,60]); } }); }
+function initials(id){ return P[id][0].replace(/^(La |El |Los |Las )/,"").split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join("").toUpperCase(); }
+function catchStamp(id){ got[id]=Date.now(); ls.set("got",got); }
+function renderPass(){
+  setBg("hero");
+  const n=Object.keys(got).filter(k=>PMAP[k]).length, tot=PASS.length, leg=PASS.filter(s=>s.rar===3&&got[s.id]).length;
+  const groups={}; PASS.forEach(s=>{ (groups[s.city]=groups[s.city]||[]).push(s); });
+  let h='<h2 class="sec">Pasaporte</h2><div class="grid">'+
+    '<div class="tile w2"><div class="lab">Colección</div><div class="big">'+n+' <span style="font-size:18px;color:var(--muted)">de '+tot+' sellos</span></div><div class="prog"><i style="width:'+Math.round(n/tot*100)+'%"></i></div><div class="sub" style="margin-top:8px">'+leg+' legendarios · Llega a cada lugar, abre la cámara y atrapa su sello. Cada uno trae su historia.</div></div>'+
+    '<div class="tile w2" data-live="steps">'+stepsTile()+'</div>'+
+    '<div class="tile w2"><label style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600"><span>Modo demostración<small class="sub" style="display:block;font-weight:400">Permite atrapar sellos sin estar en el lugar, para probar antes del viaje</small></span><input type="checkbox" id="demo" '+(demo?"checked":"")+' style="width:22px;height:22px;accent-color:#ffd27a"></label></div></div>';
+  Object.entries(groups).forEach(([city,list])=>{ h+='<div class="citytitle">'+esc(city)+'</div><div class="stamps">'+list.map(s=>{ const has=!!got[s.id], near=!has&&inRange(s.id);
+    return '<button type="button" class="stamp r'+s.rar+(has?'':' lock')+(near?' near':'')+'" data-s="'+s.id+'"><span class="rar">'+RAR[s.rar].toUpperCase()+'</span><span class="disc">'+initials(s.id)+'</span><b>'+esc(has?P[s.id][0]:P[s.id][0])+'</b></button>'; }).join("")+'</div>'; });
+  const el=$("#s-pasaporte"); el.innerHTML=h; bindActs(el);
+  $("#demo").addEventListener("change",e=>{ demo=e.target.checked; ls.set("demo",demo); });
+  el.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>stampSheet(b.dataset.s)));
+}
+function stampSheet(id){
+  const s=PMAP[id], has=!!got[id], d=distTo(id);
+  const dist = d==null?'Activa la exploración para saber qué tan lejos estás.':(d<=s.r?'<b style="color:var(--ok)">Estás aquí.</b> Ya puedes atraparlo.':'Estás a '+(d>1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m')+'. Acércate a menos de '+s.r+' m.');
+  sheet('<div class="lab" style="color:var(--r'+s.rar+')">'+RAR[s.rar]+' · '+esc(s.city)+'</div><h2>'+esc(P[id][0])+'</h2>'+(has?'<p class="story">'+esc(s.story)+'</p><p class="sub">Atrapado el '+new Date(got[id]).toLocaleDateString("es-MX",{day:"numeric",month:"long"})+'</p>':'<p>La historia de este lugar se desbloquea cuando atrapes su sello.</p><p class="sub">'+dist+'</p>')+
+    '<div class="row"><button type="button" class="chip pri" id="goAr">'+(has?'Verlo en realidad aumentada':'Abrir cámara y atraparlo')+'</button>'+(has?'<button type="button" class="chip" id="hear">Escuchar la historia</button>':'')+'<a class="chip" target="_blank" rel="noopener" href="'+gmSearch(P[id][1],P[id][2],P[id][0])+'">Cómo llegar</a></div>');
+  $("#goAr").addEventListener("click",()=>{ closeSheet(); openAr(id); });
+  if(has) $("#hear").addEventListener("click",()=>speak(s.story));
+}
+function speak(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="es-MX"; const v=speechSynthesis.getVoices().find(v=>/^es(-|_)(MX|US|419)/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang)); if(v) u.voice=v; u.rate=.98; speechSynthesis.speak(u); }catch(e){ toast("Este teléfono no puede leer en voz alta"); } }
+let arStream=null;
+async function openAr(id){
+  const s=PMAP[id], has=!!got[id], can=has||demo||inRange(id);
+  const layer=$("#layer"); layer.innerHTML='<div class="ar r'+s.rar+'"><video id="arv" playsinline muted autoplay></video><div class="fallback" id="arf" style="background-image:url(img/'+(BG[Object.keys(BG).find(k=>DAYS.find(d=>d.d==k&&d.stops.some(x=>x.p===id)))]||"hero")+'.webp)" hidden></div><div class="burst" id="burst"></div>'+
+    '<div class="hud"><div class="tile"><div class="lab" style="color:var(--r'+s.rar+')">'+RAR[s.rar]+'</div><b>'+esc(P[id][0])+'</b></div><button type="button" class="chip" id="arX" aria-label="Cerrar">Cerrar</button></div>'+
+    '<div class="floater" id="coin"><div class="halo"></div><div class="coin"><div><span>'+esc(P[id][0])+'</span><small>'+esc(s.city)+' · 2027</small></div></div></div>'+
+    '<div class="bar"><div class="msg" id="arMsg">'+(has?'Ya es tuyo. Toca para escuchar su historia.':can?'Toca el sello para atraparlo.':'Todavía estás lejos. Acércate para atraparlo.')+'</div>'+(has?'<button type="button" class="chip pri" id="arHear">Escuchar la historia</button>':can?'<button type="button" class="chip pri" id="arCatch">Atrapar sello</button>':'')+'</div></div>';
+  try{ arStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false}); $("#arv").srcObject=arStream; }
+  catch(e){ $("#arv").hidden=true; $("#arf").hidden=false; }
+  const doCatch=()=>{ if(got[id]) { speak(s.story); return; } catchStamp(id); burst(); $("#arMsg").textContent="¡Atrapado! "+P[id][0]+" ya está en tu pasaporte."; const b=$("#arCatch"); if(b){ b.textContent="Escuchar la historia"; b.id="arHear"; b.onclick=()=>speak(s.story); } if(navigator.vibrate) navigator.vibrate([80,60,160]); setTimeout(()=>speak(s.story),900); };
+  $("#arX").addEventListener("click",closeAr);
+  if($("#arCatch")) $("#arCatch").addEventListener("click",doCatch);
+  if($("#arHear")) $("#arHear").addEventListener("click",()=>speak(s.story));
+  $("#coin").addEventListener("click",()=>{ if(got[id]) speak(s.story); else if(can) doCatch(); else toast("Acércate más al lugar"); });
+}
+function burst(){ const b=$("#burst"); if(!b) return; b.innerHTML=Array.from({length:28},(_,i)=>{ const a=i/28*Math.PI*2, r=120+Math.random()*120; return '<i style="--dx:'+Math.cos(a)*r+'px;--dy:'+Math.sin(a)*r+'px;background:'+["#ffd27a","#5fe0c2","#b9a7ff","#fff"][i%4]+'"></i>'; }).join(""); }
+function closeAr(){ try{ speechSynthesis.cancel(); }catch(e){} if(arStream){ arStream.getTracks().forEach(t=>t.stop()); arStream=null; } $("#layer").innerHTML=""; if(!$("#s-pasaporte").hidden) renderPass(); if(!$("#s-plan").hidden) renderPlan(); }
+
+/* ---------- hoja inferior ---------- */
+function sheet(html){ $("#layer").innerHTML='<div class="sheet-bg" id="sbg"><div class="sheet" role="dialog" aria-modal="true"><button type="button" class="x" id="sx" aria-label="Cerrar">×</button>'+html+'</div></div>';
+  $("#sx").addEventListener("click",closeSheet); $("#sbg").addEventListener("click",e=>{ if(e.target.id==="sbg") closeSheet(); }); }
+function closeSheet(){ $("#layer").innerHTML=""; }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(document.querySelector(".ar")) closeAr(); else closeSheet(); } });
+
+/* ---------- mapas (Leaflet + calles reales) ---------- */
+const map = {};
+const TILE = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+function makeMap(el, opts){ if(!window.L) { el.innerHTML='<div class="sub" style="padding:14px">El mapa necesita conexión a internet.</div>'; return null; }
+  const m=L.map(el,Object.assign({zoomControl:false,attributionControl:true},opts||{})); L.tileLayer(TILE,{attribution:ATTR,maxZoom:19}).addTo(m); return m; }
+function pinIcon(n,col,lock){ return L.divIcon({className:"",html:'<div class="pin'+(lock?' lock':'')+'" style="background:'+col+'">'+n+'</div>',iconSize:[28,28],iconAnchor:[14,14]}); }
+let meMarker={};
+function drawMe(m){ if(!m||!pos) return; const k=m._leaflet_id; if(meMarker[k]) meMarker[k].setLatLng(pos); else meMarker[k]=L.marker(pos,{icon:L.divIcon({className:"",html:'<div class="me-dot"></div>',iconSize:[16,16],iconAnchor:[8,8]}),zIndexOffset:1000}).addTo(m); }
+function dayPts(d){ const st=dayStops(d).filter(s=>s.p); const seq=[]; st.forEach(s=>{ if(seq[seq.length-1]!==s.p) seq.push(s.p); }); if(d.route&&!d.poll) return d.route; if(d.poll){ const r=OPTROUTES[dayChoice(d)]; if(r) return r; } return seq; }
+
+/* ---------- PLAN ---------- */
+function renderPlan(){
+  const d=DAYS.find(x=>x.d===curDay); setBg(dayBg(d));
+  const S=selSet(), stops=dayStops(d), dc=dayCost(d), cityHex=CITYHEX[d.city];
+  let h='<div class="days" role="group" aria-label="Días">'+DAYS.map(x=>'<button type="button" class="dp" data-d="'+x.d+'" aria-pressed="'+(x.d===curDay)+'"><span>'+x.w+'</span><b>'+x.d+'</b><div class="fl">'+(x.flags||[]).map(c=>flag(c,12,8)).join("")+'</div></button>').join("")+'</div>';
+  h+='<div class="grid">';
+  h+='<div class="tile w2 hero"><div class="meta">'+(d.flags||[]).map(c=>flag(c,22,15)).join("")+'<span class="ctag" style="background:'+cityHex+'">'+esc(d.cityName)+'</span><span>'+d.w+' '+d.d+' de abril</span></div><h1>'+esc(d.title)+'</h1></div>';
+  h+='<div class="tile" id="wxTile"><div class="lab">Clima</div><div class="sub">Cargando…</div></div>';
+  h+='<div class="tile">'+countdown()+'</div>';
+  if(d.poll){ const l=leading(d.poll), ch=dayChoice(d), lab=(POLLS.find(p=>p.id===d.poll).options.find(o=>o[0]===ch)||[])[1];
+    h+='<div class="tile w2"><div class="lab">Excursión a elegir</div><div class="mid">'+(l?'Va ganando: '+esc(l.label):'Propuesta: '+esc(lab))+'</div><div class="sub">'+(l?l.n+' voto'+(l.n>1?'s':''):'Todavía nadie vota')+'</div><div class="row"><a class="chip pri" href="#votar">Votar</a></div></div>'; }
+  h+='<div class="tile w2"><div class="lab" style="display:flex;justify-content:space-between"><span>Mapa del día</span>'+(dc!=null?'<span>≈ '+fmtE(dc)+' por persona</span>':'')+'</div><div class="mini" id="miniMap"></div><div class="row" id="dayLinks"></div></div>';
+  h+='<div class="tile w2"><div class="who" role="group" aria-label="Ver el plan de"><span class="lab" style="margin-right:4px">Plan de</span>'+ALLK.map(k=>'<button type="button" class="wb" data-k="'+k+'" aria-pressed="'+S.has(k)+'" style="background:'+TRAVELERS[k].color+'" aria-label="'+TRAVELERS[k].name+'" title="'+TRAVELERS[k].name+'">'+TRAVELERS[k].name[0]+'</button>').join("")+'<button type="button" class="wb all" data-k="*" aria-pressed="'+(S.size===4)+'">Todos</button></div></div>';
+  h+=stops.length?stops.map(s=>stopTile(s,d)).join(""):'<div class="tile w2"><div class="sub">Nada para esta selección este día.</div></div>';
+  h+='<div class="tile w2" data-live="steps">'+stepsTile()+'</div>';
+  h+='<div class="tile" id="fxTile"><div class="lab">Tipo de cambio</div><div class="sub">Cargando…</div></div>';
+  h+='<div class="tile"><div class="lab">En vivo</div><div class="row" style="flex-direction:column;align-items:stretch">'+liveLinks(d)+'</div></div>';
+  h+='</div>';
+  const el=$("#s-plan"); el.innerHTML=h;
+  el.querySelectorAll(".dp").forEach(b=>b.addEventListener("click",()=>{ curDay=+b.dataset.d; renderPlan(); }));
+  el.querySelectorAll(".wb").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.k; let S2=new Set(selSet()); if(k==="*") S2=S2.size===4&&me?new Set([me]):new Set(ALLK); else if(S2.has(k)){ if(S2.size>1) S2.delete(k); } else S2.add(k); sel=S2; renderPlan(); }));
+  el.querySelectorAll("[data-stamp]").forEach(b=>b.addEventListener("click",e=>{ e.preventDefault(); stampSheet(b.dataset.stamp); }));
+  bindActs(el);
+  const pill=el.querySelector('.dp[aria-pressed="true"]'); if(pill) pill.scrollIntoView({block:"nearest",inline:"center"});
+  fillWx($("#wxTile"),d); fillFx($("#fxTile"));
+  // mapa del día
+  const ids=dayPts(d), pts=ids.map(placeLL).filter(Boolean);
+  const links=$("#dayLinks"); if(pts.length){ const mode=d.city==="reg"?"driving":"walking"; links.innerHTML='<a class="chip pri" target="_blank" rel="noopener" href="'+gmDir(pts,mode)+'">'+(mode==="driving"?"Ruta con tráfico en vivo":"Ruta a pie en Google Maps")+'</a>'; } else links.innerHTML='<span class="sub">Día de vuelo: consulta el estado en la pestaña Viaje.</span>';
+  if(map.mini){ map.mini.remove(); map.mini=null; }
+  const mm=$("#miniMap"); if(!pts.length){ mm.style.display="none"; return; }
+  const m=makeMap(mm,{dragging:!L.Browser.mobile,scrollWheelZoom:false}); if(!m) return; map.mini=m;
+  ids.forEach((id,i)=>{ if(!P[id]) return; L.marker(placeLL(id),{icon:pinIcon(i+1,CITYHEX[d.city])}).addTo(m).bindPopup('<b>'+esc(P[id][0])+'</b>'); });
+  if(pts.length>1) L.polyline(pts,{color:CITYHEX[d.city],weight:4,opacity:.9,dashArray:d.city==="reg"?null:"2 8",lineCap:"round"}).addTo(m);
+  m.fitBounds(L.latLngBounds(pts).pad(.25),{maxZoom:15}); drawMe(m);
+}
+function stopTile(s,d){
+  const stamp=s.p&&PMAP[s.p], has=stamp&&got[s.p];
+  const meta = s.fl ? (me&&SEATS[me]&&SEATS[me][s.fl]?'Tu asiento '+SEATS[me][s.fl]:FLIGHTS[s.fl].rows[1][1]) : (s.cl||(s.f&&s.f[0]?s.f[0][1]:s.desc||''));
+  let b='';
+  if(s.who!=="all") b+='<p><span class="who-tag">'+(s.who==="tour"?"Theo y For":"Salo y Areli")+'</span></p>';
+  if(s.p&&HI[s.p]) b+='<ul class="hl">'+HI[s.p].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>';
+  if(s.desc) b+='<p>'+esc(s.desc)+'</p>';
+  if(s.fl){ const F=FLIGHTS[s.fl]; b+='<div class="facts">'+F.rows.map(([k,v])=>'<b>'+k+'</b><span>'+esc(v)+'</span>').join("")+'</div><table class="tbl">'+ALLK.map(k=>'<tr class="'+(k===me?'me':'')+'"><td>'+TRAVELERS[k].name+'</td><td>'+(SEATS[k][s.fl]||'Por confirmar')+'</td></tr>').join("")+'</table><div class="row"><a class="chip" target="_blank" rel="noopener" href="https://www.flightradar24.com/data/flights/kl'+s.fl.replace(/\D/g,"")+'"><span class="live">Flightradar24</span></a><a class="chip" target="_blank" rel="noopener" href="https://www.klm.com/information/flight-status">Estado en KLM</a></div>'; }
+  if(s.tix) b+='<p class="sub">Los códigos QR de las entradas aparecen aquí cuando entres con tu PIN en la versión final.</p>';
+  if(s.cl) b+='<span class="price">'+esc(s.cl)+'</span>';
+  if(s.f) b+='<div class="facts">'+s.f.map(([k,v])=>'<b>'+esc(k)+'</b><span>'+esc(v)+'</span>').join("")+'</div>';
+  if(s.p&&NEAR[s.p]) b+='<div class="facts"><b>Transporte</b><span>'+esc(NEAR[s.p])+'</span></div>';
+  b+='<div class="row">'+(s.p?'<a class="chip" target="_blank" rel="noopener" href="'+gmSearch(P[s.p][1],P[s.p][2],P[s.p][0])+'">Cómo llegar</a>':'')+(s.link?'<a class="chip pri" target="_blank" rel="noopener" href="'+esc(s.link[0])+'">'+esc(s.link[1])+'</a>':'')+(stamp?'<button type="button" class="chip" data-stamp="'+s.p+'">'+(has?'Sello atrapado':'Sello por atrapar')+'</button>':'')+'</div>';
+  return '<details class="tile w2 stop"><summary><span class="tm">'+esc(s.t)+(s.pend?'<br><span class="pend" style="font-size:11px">por confirmar</span>':'')+'</span><span class="nm"><b>'+esc(s.name)+'</b><small>'+esc(meta)+'</small></span>'+(stamp?'<span class="seal'+(has?' got':'')+'" title="'+(has?'Sello atrapado':'Sello por atrapar')+'">'+(has?'★':'')+'</span>':'')+'</summary><div class="body">'+b+'</div></details>';
+}
+function liveLinks(d){ const L2=[];
+  if(d.city==="vie"||d.d<=10&&d.d>=7) L2.push(["https://www.wienerlinien.at/","Metro de Viena"]);
+  if(d.city==="bud"||(d.d>=12&&d.d<=16)) L2.push(["https://futar.bkk.hu/","Transporte Budapest"]);
+  if(d.city==="reg") L2.push(["https://www.google.com/maps/@47.8,18.0,7z/data=!5m1!1e1","Tráfico en carretera"]);
+  if(d.stops.some(s=>s.fl)) L2.push(["https://www.flightradar24.com/","Vuelos en vivo"]);
+  if(!L2.length) L2.push(["https://www.google.com/maps","Google Maps"]);
+  return L2.map(([u,t])=>'<a class="chip" target="_blank" rel="noopener" href="'+u+'"><span class="live">'+t+'</span></a>').join(""); }
+
+/* ---------- MAPA ---------- */
+let mapZone="vie", mapDay=null;
+function renderMapa(){
+  setBg(mapZone==="vie"?"d09":mapZone==="bud"?"d13":"d11");
+  const daysHere=DAYS.filter(d=>dayStops(d).some(s=>s.p&&P[s.p][3]===mapZone)||(mapZone==="reg"&&d.route));
+  const el=$("#s-mapa");
+  el.innerHTML='<h2 class="sec">Mapa</h2><div class="seg">'+[["vie","Viena"],["bud","Budapest"],["reg","Ruta en coche"]].map(([k,l])=>'<button type="button" class="chip" data-z="'+k+'" aria-pressed="'+(mapZone===k)+'"><span class="dot" style="background:'+CITYHEX[k]+'"></span>'+l+'</button>').join("")+'</div>'+
+   '<div class="seg"><button type="button" class="chip" data-md="" aria-pressed="'+(mapDay===null)+'">Todos los días</button>'+daysHere.map(d=>'<button type="button" class="chip" data-md="'+d.d+'" aria-pressed="'+(mapDay===d.d)+'">'+d.w+' '+d.d+'</button>').join("")+'</div>'+
+   '<div class="bigmap" id="bigMap"></div><div class="grid" style="margin-top:10px"><div class="tile w2" id="mapList"></div><div class="tile w2" data-live="steps">'+stepsTile()+'</div></div>';
+  el.querySelectorAll("[data-z]").forEach(b=>b.addEventListener("click",()=>{ mapZone=b.dataset.z; mapDay=null; renderMapa(); }));
+  el.querySelectorAll("[data-md]").forEach(b=>b.addEventListener("click",()=>{ mapDay=b.dataset.md?+b.dataset.md:null; renderMapa(); }));
+  bindActs(el);
+  if(map.big){ map.big.remove(); map.big=null; meMarker={}; }
+  const m=makeMap($("#bigMap")); if(!m) return; map.big=m; L.control.zoom({position:"topright"}).addTo(m);
+  const ids=[]; const list=[];
+  const days = mapDay!=null?DAYS.filter(d=>d.d===mapDay):DAYS;
+  days.forEach(d=>{ const seq=dayPts(d).filter(id=>P[id]&&P[id][3]===mapZone||mapZone==="reg"&&P[id]); if(mapZone==="reg"&&!(d.route||d.poll)) return;
+    if(seq.length>1) L.polyline(seq.map(placeLL),{color:CITYHEX[mapZone],weight:4,opacity:mapDay!=null?.95:.55,dashArray:mapZone==="reg"?null:"2 8",lineCap:"round"}).addTo(m);
+    seq.forEach(id=>{ if(!ids.includes(id)){ ids.push(id); list.push([id,d]); } }); });
+  if(mapZone==="bud"&&mapDay==null) HOTELS.forEach(hh=>L.marker([hh.lat,hh.lon],{icon:L.divIcon({className:"",html:'<div class="pin" style="background:#fff">H</div>',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(m).bindPopup('<b>'+esc(hh.name)+'</b><br>'+esc(hh.area)+'<br><a target="_blank" rel="noopener" href="'+gmSearch(hh.lat,hh.lon,hh.name)+'">Google Maps</a>'));
+  ids.forEach((id,i)=>{ const has=got[id]; L.marker(placeLL(id),{icon:pinIcon(mapDay!=null?i+1:(has?"★":""),CITYHEX[mapZone],PMAP[id]&&!has&&mapDay==null)}).addTo(m)
+    .bindPopup('<b>'+esc(P[id][0])+'</b>'+(PMAP[id]?'<br>'+(has?'Sello atrapado':'Sello por atrapar'):'')+'<br><a target="_blank" rel="noopener" href="'+gmSearch(P[id][1],P[id][2],P[id][0])+'">Abrir en Google Maps</a>'); });
+  const pts=ids.map(placeLL); if(pts.length) m.fitBounds(L.latLngBounds(pts).pad(.15),{maxZoom:15}); else m.setView(mapZone==="vie"?[48.2082,16.3738]:mapZone==="bud"?[47.4979,19.0402]:[47.6,18],12);
+  drawMe(m);
+  $("#mapList").innerHTML='<div class="lab">'+(mapDay!=null?'Paradas en orden':'Lugares del plan')+'</div>'+(ids.length?'<table class="tbl">'+list.map(([id,d],i)=>'<tr><td>'+(mapDay!=null?(i+1)+'. ':'')+esc(P[id][0])+'<small>'+d.w+' '+d.d+'</small></td><td><a class="chip" target="_blank" rel="noopener" href="'+gmSearch(P[id][1],P[id][2],P[id][0])+'">Ir</a></td></tr>').join("")+'</table>':'<div class="sub">Sin paradas para esta selección.</div>')+(pts.length>1?'<div class="row"><a class="chip pri" target="_blank" rel="noopener" href="'+gmDir(pts,mapZone==="reg"?"driving":"walking")+'">Abrir la ruta en Google Maps</a></div>':'');
+}
+
+/* ---------- EXPLORAR ---------- */
+let exCity="vie", exFilter="all", exRoute=null;
+function exAll(c){ const E=EX[c]; const a=E.items.map(([n,name,cat,la,lo,why,near,web])=>({n:String(n),name,cat,la,lo,why,near,web}));
+  let r=0; E.food.forEach(([type,list])=>list.forEach(([name,addr,la,lo,note,k])=>{ r++; a.push({n:"R"+r,name,cat:"food",type,addr,la,lo,why:note,k}); })); return a; }
+function renderEx(){
+  setBg(exCity==="vie"?"d08":"libre");
+  const E=EX[exCity], all=exAll(exCity), rt=E.routes.find(r=>r.id===exRoute);
+  const shown=all.filter(o=>exFilter==="all"||o.cat===exFilter);
+  let h='<h2 class="sec">Explorar</h2><div class="seg">'+[["vie","Viena"],["bud","Budapest"]].map(([k,l])=>'<button type="button" class="chip" data-c="'+k+'" aria-pressed="'+(exCity===k)+'">'+l+'</button>').join("")+'</div>';
+  h+='<div class="grid"><div class="tile w2"><div class="lab">Transporte en '+E.name+'</div><p style="margin:6px 0">'+esc(E.transit.rec)+'</p><table class="tbl">'+E.transit.rows.map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join("")+'</table><div class="row"><a class="chip pri" target="_blank" rel="noopener" href="'+E.transit.buy[0]+'">'+E.transit.buy[1]+'</a><a class="chip" target="_blank" rel="noopener" href="'+E.transit.live[0]+'"><span class="live">'+E.transit.live[1]+'</span></a></div></div>';
+  { const G={vie:["https://www.guruwalk.com/es/viena","https://www.guruwalk.com/es/walks/38614-free-tour-por-el-centro-de-viena","Centro de Viena en español · 2 h · San Esteban, Hofburg, Graben"],bud:["https://www.guruwalk.com/es/budapest","https://www.guruwalk.com/es/budapest","Free tours en español por Buda y Pest"]}[exCity];
+  h+='<div class="tile w2"><div class="lab">Free tours a pie · GuruWalk</div><p style="margin:6px 0">Reservas gratis y al final le das al guía lo que te parezca justo. '+G[2]+'. Ideal para el primer día en '+E.name+'.</p><div class="row"><a class="chip pri" target="_blank" rel="noopener" href="'+G[1]+'">Ver tour en español</a><a class="chip" target="_blank" rel="noopener" href="'+G[0]+'">Todos los tours en '+E.name+'</a></div></div>'; }
+  h+='<div class="tile w2"><div class="lab">Rutas a pie</div><div class="seg" style="margin:8px -15px 0;padding:0 15px"><button type="button" class="chip" data-r="" aria-pressed="'+(!rt)+'">Todos los lugares</button>'+E.routes.map(r=>'<button type="button" class="chip" data-r="'+r.id+'" aria-pressed="'+(exRoute===r.id)+'">'+esc(r.name)+'</button>').join("")+'</div><div class="mini" id="exMap" style="height:240px"></div><div id="exRouteInfo"></div></div>';
+  h+='<div class="tile w2"><div class="seg" style="margin:0 -15px;padding:0 15px"><button type="button" class="chip" data-f="all" aria-pressed="'+(exFilter==="all")+'">Todo</button>'+Object.entries(EXCAT).map(([k,[l,c]])=>'<button type="button" class="chip" data-f="'+k+'" aria-pressed="'+(exFilter===k)+'"><span class="dot" style="background:'+c+'"></span>'+l+'</button>').join("")+'</div></div>';
+  h+=shown.map(o=>'<div class="tile w2"><div class="ex"><span class="n" style="background:'+EXCAT[o.cat][1]+'">'+o.n+'</span><div style="min-width:0"><h3>'+esc(o.name)+'</h3><span class="sub">'+(o.cat==="food"?esc(o.type)+' · '+esc(o.addr):esc(EXCAT[o.cat][0]))+(o.k?' · '+esc(o.k):'')+'</span><p>'+esc(o.why)+'</p>'+(o.near?'<div class="facts"><b>Transporte</b><span>'+esc(o.near)+'</span></div>':'')+'<div class="row"><a class="chip" target="_blank" rel="noopener" href="'+gmSearch(o.la,o.lo,o.name+(o.addr?', '+o.addr:'')+', '+E.name)+'">Google Maps</a>'+(o.web?'<a class="chip pri" target="_blank" rel="noopener" href="'+o.web+'">Sitio oficial</a>':'')+'</div></div></div></div>').join("");
+  h+='</div>';
+  const el=$("#s-explorar"); el.innerHTML=h;
+  el.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{ exCity=b.dataset.c; exRoute=null; exFilter="all"; renderEx(); }));
+  el.querySelectorAll("[data-r]").forEach(b=>b.addEventListener("click",()=>{ exRoute=b.dataset.r||null; renderEx(); }));
+  el.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{ exFilter=b.dataset.f; renderEx(); }));
+  if(map.ex){ map.ex.remove(); map.ex=null; }
+  const m=makeMap($("#exMap"),{scrollWheelZoom:false}); if(!m) return; map.ex=m;
+  if(rt){ const seq=[{name:rt.start[0],la:rt.start[1],lo:rt.start[2],n:"★",cat:"start"}].concat(rt.stops.map(s=>all.find(o=>o.n===String(s))).filter(Boolean)); const pts=seq.map(o=>[o.la,o.lo]);
+    L.polyline(pts,{color:"#ffd27a",weight:4,dashArray:"2 8",lineCap:"round"}).addTo(m);
+    seq.forEach(o=>L.marker([o.la,o.lo],{icon:pinIcon(o.n,o.cat==="start"?"#fff":EXCAT[o.cat][1])}).addTo(m).bindPopup('<b>'+esc(o.name)+'</b>'));
+    m.fitBounds(L.latLngBounds(pts).pad(.2)); let tot=0; for(let i=1;i<pts.length;i++) tot+=km(pts[i-1],pts[i])*1.3;
+    $("#exRouteInfo").innerHTML='<p style="margin:8px 0 0"><b>'+esc(rt.name)+'</b> · '+tot.toFixed(1)+' km · unos '+Math.round(tot/4.8*60)+' min caminando, sin contar visitas (≈ '+Math.round(tot*1312).toLocaleString("es-MX")+' pasos)</p><p class="sub">'+esc(rt.tip)+'</p><div class="row"><a class="chip pri" target="_blank" rel="noopener" href="'+gmDir(pts,"walking")+'">Abrir la ruta a pie en Google Maps</a></div>';
+  } else { shown.forEach(o=>L.marker([o.la,o.lo],{icon:pinIcon(o.n,EXCAT[o.cat][1])}).addTo(m).bindPopup('<b>'+esc(o.name)+'</b><br><a target="_blank" rel="noopener" href="'+gmSearch(o.la,o.lo,o.name+', '+E.name)+'">Google Maps</a>')); if(shown.length) m.fitBounds(L.latLngBounds(shown.map(o=>[o.la,o.lo])).pad(.1)); }
+  drawMe(m);
+}
+
+/* ---------- VOTAR ---------- */
+function renderVotes(){
+  setBg("d10");
+  const mine=(me&&votes[me])||{}, n=Math.max(1,Object.keys(votes).length);
+  let h='<h2 class="sec">Votaciones</h2><div class="grid"><div class="tile w2 solid"><div class="sub">Vista previa: los votos se guardan en este teléfono. En la versión final se comparten entre los cuatro en tiempo real.</div></div>';
+  POLLS.forEach(p=>{ const c=tally(p);
+    h+='<fieldset class="tile w2" style="margin:0"><legend class="lab" style="float:left;width:100%;padding:0">'+esc(p.q)+'</legend>'+(p.sub?'<div class="sub" style="clear:both">'+esc(p.sub)+'</div>':'')+p.options.map(([id,l])=>{ const on=p.type==="single"?mine[p.id]===id:(mine[p.id]||[]).includes(id);
+      const who=Object.entries(votes).filter(([k,v])=>p.type==="single"?v[p.id]===id:(v[p.id]||[]).includes(id)).map(([k])=>TRAVELERS[k].name);
+      const extra=p.id==="opera"&&OPERA.find(o=>o[0]===id)?OPERA.find(o=>o[0]===id)[2]:p.id==="hotel"?(h=>h?h.area+' · '+h.price+' · '+h.park:'')(HOTELS.find(x=>x.id===id)):'';
+      return '<label class="opt'+(on?' on':'')+'"><input type="'+(p.type==="single"?"radio":"checkbox")+'" name="'+p.id+'" value="'+id+'"'+(on?" checked":"")+'><span style="font-weight:600">'+esc(l)+'</span>'+(extra?'<small>'+esc(extra)+'</small>':'')+'<span class="meter"><i style="width:'+Math.round((c[id]||0)/n*100)+'%"></i></span><small>'+(who.length?esc(who.join(", ")):"Sin votos")+'</small></label>'; }).join("")+'</fieldset>'; });
+  h+='</div>';
+  const el=$("#s-votar"); el.innerHTML=h;
+  el.querySelectorAll("fieldset input").forEach(i=>i.addEventListener("change",e=>{ if(!me){ welcome(); return; } const p=POLLS.find(x=>x.id===e.target.name); const v=votes[me]||{};
+    v[p.id]=p.type==="single"?e.target.value:[...el.querySelectorAll('input[name="'+p.id+'"]:checked')].map(x=>x.value); votes[me]=v; ls.set("votes",votes); renderVotes(); }));
+}
+
+/* ---------- VIAJE ---------- */
+function renderViaje(){
+  setBg("d06");
+  const role=me?TRAVELERS[me].role:"tour"; let act=0;
+  DAYS.forEach(d=>{ d.stops.forEach(s=>{ if(typeof s.c!=="number") return; if(!(s.who==="all"||s.who===role)) return; if(d.poll&&s.opt!==dayChoice(d)) return; act+=s.c; }); });
+  const rows=[["Entradas y salidas sugeridas",(me?"Tu plan como "+TRAVELERS[me].name:"Plan de Theo y For"),act,act]].concat(BUDGET);
+  const lo=rows.reduce((a,r)=>a+r[2],0), hi=rows.reduce((a,r)=>a+r[3],0);
+  let h='<h2 class="sec">Viaje</h2><div class="grid">';
+  h+='<div class="tile w2"><div class="lab">Vuelos KLM · los cuatro juntos</div>'+Object.entries(FLIGHTS).map(([k,F])=>'<div style="margin-top:12px"><b>'+esc(F.title)+'</b><div class="sub">'+esc(F.rows[0][1])+' → '+esc(F.rows[1][1])+(me?' · Tu asiento '+SEATS[me][k]:'')+'</div><div class="row" style="margin-top:6px"><a class="chip" target="_blank" rel="noopener" href="https://www.flightradar24.com/data/flights/kl'+k.replace(/\D/g,"")+'"><span class="live">Estado en vivo</span></a></div></div>').join("")+'<p class="sub" style="margin-top:12px">Los códigos de reservación y los boletos aparecerán aquí, protegidos con tu PIN, en la versión final.</p></div>';
+  h+='<div class="tile w2"><div class="lab">¿Cuánto cuesta?</div><div class="big" style="font-size:28px">'+fmtE(lo)+' – '+fmtE(hi)+'</div><div class="sub">Por persona, sin vuelos ni hotel de Viena</div><table class="tbl" style="margin-top:8px">'+rows.map(r=>'<tr><td>'+esc(r[0])+'<small>'+esc(r[1])+'</small></td><td>'+(r[2]===r[3]?'≈ '+fmtE(r[2]):fmtE(r[2])+'–'+fmtE(r[3]))+'</td></tr>').join("")+'</table></div>';
+  h+='<div class="tile w2"><div class="lab">Hotel en Viena</div><div class="mid">Hotel Royal</div><div class="sub">Singerstraße 3 · a 2 minutos de la catedral · U1 · U3 Stephansplatz</div><div class="row"><a class="chip" target="_blank" rel="noopener" href="'+gmSearch(48.2079,16.3724,"Hotel Royal Singerstraße 3 Wien")+'">Google Maps</a></div></div>';
+  h+='<div class="tile w2"><div class="lab">Hoteles en Budapest · a votar</div>'+HOTELS.map(x=>'<div style="margin-top:12px"><b>'+esc(x.name)+'</b><div class="sub">'+esc(x.area)+'</div><div class="facts"><b>Garaje</b><span>'+esc(x.park)+'</span><b>Precio</b><span>'+esc(x.price)+'</span><b>Transporte</b><span>'+esc(x.near)+'</span></div><div class="row"><a class="chip" target="_blank" rel="noopener" href="'+x.link+'">Ver hotel</a><a class="chip" target="_blank" rel="noopener" href="'+gmSearch(x.lat,x.lon,x.name)+'">Google Maps</a></div></div>').join("")+'</div>';
+  h+=INFO.map(([t,l])=>'<div class="tile w2"><div class="lab">'+esc(t)+'</div><ul class="plain">'+l.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>').join("");
+  h+='<div class="tile w2 solid"><div class="sub">Horarios y precios de 2026; pueden cambiar para 2027. Fotos: Magnific (Freepik); los paisajes de las excursiones son ilustrativos.</div></div></div>';
+  $("#s-viaje").innerHTML=h;
+}
+
+/* ---------- arranque ---------- */
+try{ speechSynthesis.getVoices(); }catch(e){}
+if(me&&TRAVELERS[me]&&ls.get("pin."+me,null)){ header(); renderAll(); } else { renderAll(); welcome(); }
+})();
