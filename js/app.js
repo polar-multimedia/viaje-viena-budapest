@@ -149,10 +149,11 @@ function renderPass(){
   let h='<h2 class="sec">Pasaporte</h2><div class="grid">'+
     '<div class="tile w2"><div class="lab">Colección</div><div class="big">'+n+' <span style="font-size:18px;color:var(--muted)">de '+tot+' sellos</span></div><div class="prog"><i style="width:'+Math.round(n/tot*100)+'%"></i></div><div class="sub" style="margin-top:8px">'+leg+' legendarios · Llega a cada lugar, abre la cámara y atrapa su sello. Cada uno trae su historia.</div></div>'+
     '<div class="tile w2" data-live="steps">'+stepsTile()+'</div>'+
+    '<div class="tile w2" id="brGal"></div>'+
     '<div class="tile w2"><label style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600"><span>Modo demostración<small class="sub" style="display:block;font-weight:400">Permite atrapar sellos sin estar en el lugar, para probar antes del viaje</small></span><input type="checkbox" id="demo" '+(demo?"checked":"")+' style="width:22px;height:22px;accent-color:#ffd27a"></label></div></div>';
   Object.entries(groups).forEach(([city,list])=>{ h+='<div class="citytitle">'+esc(city)+'</div><div class="stamps">'+list.map(s=>{ const has=!!got[s.id], near=!has&&inRange(s.id);
     return '<button type="button" class="stamp r'+s.rar+(has?'':' lock')+(near?' near':'')+'" data-s="'+s.id+'"><span class="rar">'+RAR[s.rar].toUpperCase()+'</span><span class="disc">'+initials(s.id)+'</span><b>'+esc(has?P[s.id][0]:P[s.id][0])+'</b></button>'; }).join("")+'</div>'; });
-  const el=$("#s-pasaporte"); el.innerHTML=h; bindActs(el);
+  const el=$("#s-pasaporte"); el.innerHTML=h; bindActs(el); breelGallery($("#brGal"));
   $("#demo").addEventListener("change",e=>{ demo=e.target.checked; ls.set("demo",demo); });
   el.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>stampSheet(b.dataset.s)));
 }
@@ -209,6 +210,7 @@ function renderPlan(){
   h+='<div class="tile w2 hero"><div class="meta">'+(d.flags||[]).map(c=>flag(c,22,15)).join("")+'<span class="ctag" style="background:'+cityHex+'">'+esc(d.cityName)+'</span><span>'+d.w+' '+d.d+' de abril</span></div><h1>'+esc(d.title)+'</h1></div>';
   h+='<div class="tile" id="wxTile"><div class="lab">Clima</div><div class="sub">Cargando…</div></div>';
   h+='<div class="tile">'+countdown()+'</div>';
+  h+=breelTile(d);
   if(d.poll){ const l=leading(d.poll), ch=dayChoice(d), lab=(POLLS.find(p=>p.id===d.poll).options.find(o=>o[0]===ch)||[])[1];
     h+='<div class="tile w2"><div class="lab">Excursión a elegir</div><div class="mid">'+(l?'Va ganando: '+esc(l.label):'Propuesta: '+esc(lab))+'</div><div class="sub">'+(l?l.n+' voto'+(l.n>1?'s':''):'Todavía nadie vota')+'</div><div class="row"><a class="chip pri" href="#votar">Votar</a></div></div>'; }
   h+='<div class="tile w2"><div class="lab" style="display:flex;justify-content:space-between"><span>Mapa del día</span>'+(dc!=null?'<span>≈ '+fmtE(dc)+' por persona</span>':'')+'</div><div class="mini" id="miniMap"></div><div class="row" id="dayLinks"></div></div>';
@@ -218,7 +220,7 @@ function renderPlan(){
   h+='<div class="tile" id="fxTile"><div class="lab">Tipo de cambio</div><div class="sub">Cargando…</div></div>';
   h+='<div class="tile"><div class="lab">En vivo</div><div class="row" style="flex-direction:column;align-items:stretch">'+liveLinks(d)+'</div></div>';
   h+='</div>';
-  const el=$("#s-plan"); el.innerHTML=h;
+  const el=$("#s-plan"); el.innerHTML=h; brBind(el);
   el.querySelectorAll(".dp").forEach(b=>b.addEventListener("click",()=>{ curDay=+b.dataset.d; renderPlan(); }));
   el.querySelectorAll(".wb").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.k; let S2=new Set(selSet()); if(k==="*") S2=S2.size===4&&me?new Set([me]):new Set(ALLK); else if(S2.has(k)){ if(S2.size>1) S2.delete(k); } else S2.add(k); sel=S2; renderPlan(); }));
   el.querySelectorAll("[data-stamp]").forEach(b=>b.addEventListener("click",e=>{ e.preventDefault(); stampSheet(b.dataset.stamp); }));
@@ -348,6 +350,93 @@ function renderViaje(){
   h+='<div class="tile w2 solid"><div class="sub">Horarios y precios de 2026; pueden cambiar para 2027. Fotos: Magnific (Freepik); los paisajes de las excursiones son ilustrativos.</div></div></div>';
   $("#s-viaje").innerHTML=h;
 }
+
+/* ---------- B-Reel: dos cámaras, dos veces al día ---------- */
+const BR = window.BREEL||[], BRWIN = 10*60e3, BRLATE = 6*3600e3;
+let brMeta = ls.get("brmeta",{}), brCam = null, brTick = null, brShots = [], brCur = null, brNotified = ls.get("brnot",{});
+const brId = b=>b.d+"-"+b.n+"-"+b.who;
+const brAt = b=>new Date("2027-04-"+String(b.d).padStart(2,"0")+"T"+b.t.padStart(5,"0")+":00"+(b.tz||"+02:00"));
+function brMine(){ const S=new Set(me?[me]:ALLK); return BR.filter(b=>(WHOK[b.who]||ALLK).some(k=>S.has(k))); }
+function brDemoId(){ const l=brMine().filter(b=>!brMeta[brId(b)]); return l.length?brId(l[0]):null; }
+function brState(b){ const id=brId(b); if(brMeta[id]) return "done"; if(demo&&id===brDemoId()) return "open";
+  const now=Date.now(), at=+brAt(b); if(now<at) return "soon"; if(now<at+BRWIN) return "open"; if(now<at+BRLATE) return "late"; return "missed"; }
+function brLeft(b){ const ms=demo&&brId(b)===brDemoId()&&Date.now()<+brAt(b)?BRWIN:(+brAt(b)+BRWIN-Date.now()); const s=Math.max(0,Math.round(ms/1000)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+const brWhen = b=>parseInt(b.t,10)<14?"en la mañana":"en la tarde";
+const brPlace = b=>b.p&&P[b.p]?P[b.p][0]:"Donde estén";
+function brOpenNow(){ return brMine().find(b=>{ const s=brState(b); return s==="open"||s==="late"; }); }
+
+function breelTile(d){
+  const mine=brMine().filter(b=>b.d===d.d); if(!mine.length) return "";
+  const rows=mine.map(b=>{ const s=brState(b), id=brId(b);
+    const tag={done:brMeta[id]?'<span class="brtag ok">'+(brMeta[id].onTime?"A tiempo":"Tarde")+(brMeta[id].here?" · en el lugar":"")+'</span>':'',open:'<span class="brtag live">Abierto · quedan <b data-brleft="'+id+'">'+brLeft(b)+'</b></span>',late:'<span class="brtag">Llegó tarde, todavía cuenta</span>',missed:'<span class="brtag off">Se fue</span>',soon:'<span class="brtag">A una hora sorpresa '+brWhen(b)+'</span>'}[s];
+    const btn=(s==="open"||s==="late")?'<button type="button" class="chip pri" data-br="'+id+'">Abrir las dos cámaras</button>':s==="done"?'<button type="button" class="chip" data-brv="'+id+'">Ver</button>':"";
+    return '<div class="brrow'+(s==="open"?" hot":"")+'"><div style="min-width:0"><b>B-Reel '+b.n+'</b> · '+esc(s==="soon"?brPlace(b):b.hint)+'<div>'+tag+'</div></div>'+btn+'</div>'; }).join("");
+  return '<div class="tile w2 brtile"><div class="lab">Reto B-Reel · dos cámaras</div><p class="sub" style="margin:4px 0 8px">Dos veces al día se abre por 10 minutos. Una foto con la cámara de atrás y otra de su cara, en el lugar donde deberían estar.</p>'+rows+("Notification" in window&&Notification.permission==="default"?'<div class="row"><button type="button" class="chip" data-brnot>Avisarme cuando se abra</button></div><p class="sub">El aviso llega mientras la app esté abierta o en segundo plano.</p>':'')+'</div>';
+}
+function brBind(root){ root.querySelectorAll("[data-brnot]").forEach(x=>x.addEventListener("click",async()=>{ try{ await Notification.requestPermission(); }catch(e){} refreshBr(); })); root.querySelectorAll("[data-br]").forEach(x=>x.addEventListener("click",()=>openBreel(x.dataset.br))); root.querySelectorAll("[data-brv]").forEach(x=>x.addEventListener("click",()=>viewBreel(x.dataset.brv))); }
+
+/* almacenamiento de fotos en el teléfono (IndexedDB) */
+function brDb(){ return new Promise((res,rej)=>{ const r=indexedDB.open("vb27",1); r.onupgradeneeded=()=>r.result.createObjectStore("br"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function brPut(id,blob){ const db=await brDb(); return new Promise((res,rej)=>{ const t=db.transaction("br","readwrite"); t.objectStore("br").put(blob,id); t.oncomplete=res; t.onerror=()=>rej(t.error); }); }
+async function brGet(id){ const db=await brDb(); return new Promise(res=>{ const q=db.transaction("br").objectStore("br").get(id); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); }
+
+async function brStart(face){ if(brCam){ brCam.getTracks().forEach(t=>t.stop()); brCam=null; }
+  try{ brCam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:face},width:{ideal:1440},height:{ideal:1920}},audio:false}); const v=$("#brv"); v.srcObject=brCam; v.classList.toggle("mirror",face==="user"); $("#brNoCam").hidden=true; v.hidden=false; }
+  catch(e){ $("#brv").hidden=true; $("#brNoCam").hidden=false; } }
+function brFrame(){ const v=$("#brv"), c=document.createElement("canvas"); c.width=v.videoWidth; c.height=v.videoHeight; const x=c.getContext("2d"); if(v.classList.contains("mirror")){ x.translate(c.width,0); x.scale(-1,1); } x.drawImage(v,0,0); return c; }
+function brFileImg(f){ return new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.src=URL.createObjectURL(f); }); }
+function cover(x,img,X,Y,W,H){ const iw=img.width||img.videoWidth, ih=img.height||img.videoHeight, s=Math.max(W/iw,H/ih), w=iw*s, h=ih*s; x.drawImage(img,X+(W-w)/2,Y+(H-h)/2,w,h); }
+function rr(x,X,Y,W,H,r){ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+W,Y,X+W,Y+H,r); x.arcTo(X+W,Y+H,X,Y+H,r); x.arcTo(X,Y+H,X,Y,r); x.arcTo(X,Y,X+W,Y,r); x.closePath(); }
+function brCompose(back,front,b,meta){ const c=document.createElement("canvas"); c.width=1080; c.height=1440; const x=c.getContext("2d");
+  cover(x,back,0,0,1080,1440);
+  const g=x.createLinearGradient(0,1080,0,1440); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.75)"); x.fillStyle=g; x.fillRect(0,1080,1080,360);
+  x.save(); rr(x,40,40,300,400,34); x.fillStyle="#000"; x.fill(); x.lineWidth=10; x.strokeStyle="#000"; x.stroke(); x.clip(); cover(x,front,40,40,300,400); x.restore();
+  x.fillStyle="#fff"; x.font="700 58px Fraunces, Georgia, serif"; x.fillText(brPlace(b),56,1330);
+  x.font="600 32px Outfit, system-ui, sans-serif"; x.fillStyle="rgba(255,255,255,.85)";
+  x.fillText(TRAVELERS[me].name+" · "+b.d+" de abril · "+new Date(meta.ts).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})+(meta.onTime?" · a tiempo":" · tarde")+(meta.here?" · en el lugar":""),56,1388);
+  return new Promise(res=>c.toBlob(res,"image/jpeg",.86)); }
+function brHere(b){ return new Promise(res=>{ if(!b.p||!P[b.p]) return res(true); if(!("geolocation" in navigator)) return res(false);
+  navigator.geolocation.getCurrentPosition(p=>{ pos=[p.coords.latitude,p.coords.longitude]; res(km(pos,[P[b.p][1],P[b.p][2]])*1000<=450); },()=>res(false),{enableHighAccuracy:true,timeout:8000,maximumAge:60000}); }); }
+
+async function openBreel(id){
+  const b=BR.find(x=>brId(x)===id); if(!b) return; brCur=b; brShots=[];
+  const herePromise=brHere(b);
+  $("#layer").innerHTML='<div class="ar brcam"><video id="brv" playsinline muted autoplay></video><div class="brnocam" id="brNoCam" hidden><p>No se pudo abrir la cámara aquí. Toma la foto con tu teléfono:</p><label class="chip pri">Elegir foto<input type="file" accept="image/*" id="brFile" hidden></label></div>'+
+    '<div class="hud"><div class="tile"><div class="lab">B-Reel '+b.n+' · quedan <span data-brleft="'+id+'">'+brLeft(b)+'</span></div><b>'+esc(b.hint)+'</b></div><button type="button" class="chip" id="brX">Cerrar</button></div>'+
+    '<div class="brthumb" id="brThumb" hidden></div>'+
+    '<div class="bar"><div class="msg" id="brMsg">1 de 2 · La cámara de atrás: el lugar.</div><button type="button" class="shutter" id="brShot" aria-label="Tomar foto"></button></div></div>';
+  $("#brX").addEventListener("click",closeBreel);
+  const step=async img=>{ brShots.push(img);
+    if(brShots.length===1){ const t=$("#brThumb"); t.hidden=false; t.innerHTML=""; const cv=img instanceof HTMLCanvasElement?img:(()=>{const c=document.createElement("canvas");c.width=img.width;c.height=img.height;c.getContext("2d").drawImage(img,0,0);return c;})(); t.appendChild(cv); $("#brMsg").textContent="2 de 2 · Ahora tu cara."; await brStart("user"); return; }
+    $("#brMsg").textContent="Guardando…"; if(brCam){ brCam.getTracks().forEach(t=>t.stop()); brCam=null; }
+    const at=+brAt(b), onTime=demo&&id===brDemoId()?true:Date.now()<=at+BRWIN, here=await herePromise, meta={ts:Date.now(),onTime,here};
+    const blob=await brCompose(brShots[0],brShots[1],b,meta); try{ await brPut(id,blob); }catch(e){}
+    brMeta[id]=meta; ls.set("brmeta",brMeta); if(navigator.vibrate) navigator.vibrate([80,60,160]);
+    closeBreel(); toast(onTime?"¡B-Reel a tiempo!":"B-Reel guardado"); viewBreel(id); };
+  $("#brShot").addEventListener("click",()=>{ const v=$("#brv"); if(!v.hidden&&v.videoWidth) step(brFrame()); else $("#brFile").click(); });
+  $("#brFile").addEventListener("change",async e=>{ const f=e.target.files[0]; e.target.value=""; if(f) step(await brFileImg(f)); });
+  await brStart("environment");
+}
+function closeBreel(){ if(brCam){ brCam.getTracks().forEach(t=>t.stop()); brCam=null; } $("#layer").innerHTML=""; refreshBr(); }
+async function viewBreel(id){ const b=BR.find(x=>brId(x)===id), m=brMeta[id]; const blob=await brGet(id);
+  if(!blob){ sheet('<h2>B-Reel '+(b?b.n:"")+'</h2><p>La foto se guardó en otro teléfono o se borró de este navegador.</p>'); return; }
+  const url=URL.createObjectURL(blob), name="breel-"+id+".jpg";
+  sheet('<div class="lab">B-Reel '+b.n+' · '+b.d+' de abril</div><h2>'+esc(brPlace(b))+'</h2><img src="'+url+'" alt="B-Reel en '+esc(brPlace(b))+'" style="width:100%;border-radius:18px;margin:6px 0 10px"><div class="row"><button type="button" class="chip pri" id="brShare">Compartir</button><a class="chip" href="'+url+'" download="'+name+'">Guardar en el teléfono</a></div>');
+  $("#brShare").addEventListener("click",async()=>{ try{ const f=new File([blob],name,{type:"image/jpeg"}); if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],title:"B-Reel · "+brPlace(b)}); else toast("Usa «Guardar en el teléfono» y compártelo por WhatsApp"); }catch(e){} }); }
+async function breelGallery(el){ const done=brMine().filter(b=>brMeta[brId(b)]);
+  el.innerHTML='<div class="lab">Mis B-Reels</div><div class="big">'+done.length+' <span style="font-size:18px;color:var(--muted)">de '+brMine().length+'</span></div><div class="sub">'+done.filter(b=>brMeta[brId(b)].onTime).length+' a tiempo · '+done.filter(b=>brMeta[brId(b)].here).length+' en el lugar</div><div class="brgal"></div>';
+  const g=el.querySelector(".brgal");
+  for(const b of done){ const blob=await brGet(brId(b)); if(!blob||!el.isConnected) continue; const im=document.createElement("button"); im.type="button"; im.className="brg"; im.style.backgroundImage='url("'+URL.createObjectURL(blob)+'")'; im.setAttribute("aria-label","B-Reel en "+brPlace(b)); im.addEventListener("click",()=>viewBreel(brId(b))); g.appendChild(im); } }
+
+function refreshBr(){ if(!$("#s-plan").hidden) renderPlan(); if(!$("#s-pasaporte").hidden) renderPass(); }
+let brKey="";
+function brLoop(){ const b=brOpenNow(); const k=brMine().map(brState).join(); if(brKey&&k!==brKey) refreshBr(); brKey=k;
+  document.querySelectorAll("[data-brleft]").forEach(el=>{ const x=BR.find(y=>brId(y)===el.dataset.brleft); if(x) el.textContent=brLeft(x); });
+  let bn=$("#brBanner"); if(b&&brState(b)==="open"&&!$("#layer").innerHTML){ if(!bn){ bn=document.createElement("button"); bn.type="button"; bn.id="brBanner"; bn.className="brbanner"; document.body.appendChild(bn); }
+      bn.innerHTML='<b>¡Es hora del B-Reel!</b><span>'+esc(b.hint)+' · quedan '+brLeft(b)+'</span>'; bn.onclick=()=>{ bn.remove(); openBreel(brId(b)); };
+      const id=brId(b); if(!brNotified[id]&&!demo){ brNotified[id]=1; ls.set("brnot",brNotified); if(navigator.vibrate) navigator.vibrate([200,100,200]); try{ if("Notification" in window&&Notification.permission==="granted") new Notification("¡Es hora del B-Reel!",{body:b.hint+" · tienen 10 minutos"}); }catch(e){} }
+  } else if(bn) bn.remove(); }
+setInterval(brLoop,1000);
 
 /* ---------- arranque ---------- */
 try{ speechSynthesis.getVoices(); }catch(e){}
