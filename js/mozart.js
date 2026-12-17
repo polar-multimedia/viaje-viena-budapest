@@ -74,13 +74,14 @@ window.MZ_ORB = (function(){
    gl_FragColor=vec4(col.rgb*col.a,col.a);}`;
   let raf=null, notes=[], sm=0, ss=0;
   function start(cvGL,cv2,getVol,getState){ const t0=performance.now();
-    const gl=cvGL.getContext("webgl",{premultipliedAlpha:true,alpha:true,antialias:true}); let prog=null,uR,uT,uV,uS;
+    const gl=null; let prog=null,uR,uT,uV,uS; if(cvGL) cvGL.style.display="none";
     if(gl){ const sh=(ty,src)=>{const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);return s;}; prog=gl.createProgram(); gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(prog);
       if(!gl.getProgramParameter(prog,gl.LINK_STATUS)) prog=null; else { gl.useProgram(prog); const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
         const loc=gl.getAttribLocation(prog,"p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0); uR=gl.getUniformLocation(prog,"R"); uT=gl.getUniformLocation(prog,"T"); uV=gl.getUniformLocation(prog,"V"); uS=gl.getUniformLocation(prog,"S"); } }
     const x=cv2.getContext("2d"), W=cv2.width, H=cv2.height, cx=W/2, cy=H/2, Rr=W*0.305, glyph=["♪","♫","♩","♬"];
 
-    const hc=cv2.parentNode.querySelector(".mzhair"), hx=hc&&hc.getContext("2d");
+    const hc=null, hx=null; { const hh=cv2.parentNode.querySelector(".mzhair"); if(hh) hh.style.display="none"; }
+    const NP=2200, PT=[]; for(let i=0;i<NP;i++){ const y=1-2*(i+.5)/NP, r=Math.sqrt(1-y*y), th=i*2.399963; PT.push({x:Math.cos(th)*r,y,z:Math.sin(th)*r,j:Math.random()*6.28,k:.6+Math.random()*.8,c:Math.random()}); }
     const RX=cx+Rr*.74, RY=cy+Rr*.14, NS=150, SEG=18, strands=[];
     for(let i=0;i<NS;i++){ const len=Rr*(.75+Math.random()*.45), sl=len/SEG, ox=(Math.random()-.5)*Rr*.14, oy=(Math.random()-.5)*Rr*.08, fan=(Math.random()-.5), ph=Math.random()*6.28, clump=(i%7)/7;
       const pts=[]; for(let k=0;k<=SEG;k++) pts.push({x:RX+ox+k*sl*.35,y:RY+oy+k*sl*.94,px:RX+ox+k*sl*.35,py:RY+oy+k*sl*.94});
@@ -99,12 +100,16 @@ window.MZ_ORB = (function(){
       sm+=((talk?v:0)-sm)*.18; ss+=((talk?1:0)-ss)*.05; hair(t,talk,sm);
       if(prog){ gl.viewport(0,0,cvGL.width,cvGL.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(uR,cvGL.width,cvGL.height); gl.uniform1f(uT,t); gl.uniform1f(uV,sm); gl.uniform1f(uS,ss); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
       x.clearRect(0,0,W,H);
-      if(!prog){ const g=x.createRadialGradient(cx-Rr*.3,cy-Rr*.35,Rr*.1,cx,cy,Rr); g.addColorStop(0,"#fff"); g.addColorStop(1,"#7fa6e8"); x.fillStyle=g; x.beginPath(); x.arc(cx,cy,Rr*(1+sm*.08),0,7); x.fill(); }
-      const tilt=.28+Math.sin(t*.45)*.05, rot=t*.5, wob=sm*10;
-      for(let k=0;k<5;k++){ const rx=Rr*1.16+k*7, ry=rx*tilt, off=(k-2)*5; for(const front of [false,true]){ x.beginPath(); let started=false;
-          for(let a=0;a<=Math.PI*2+.01;a+=.03){ const s=Math.sin(a+rot), isF=s>=0; if(isF!==front){ started=false; continue; }
-            const px=cx+Math.cos(a+rot)*rx, py=cy+s*ry+off+Math.sin(a*6+t*4)*wob*.25; started?x.lineTo(px,py):x.moveTo(px,py); started=true; }
-          x.strokeStyle="rgba(200,240,255,"+(front?.8:.22)+")"; x.lineWidth=front?1.8:1.2; x.shadowColor="rgba(150,220,255,.8)"; x.shadowBlur=front?8:0; x.stroke(); } }
+      { const ry=t*.35, rxa=.32+Math.sin(t*.4)*.08, cy1=Math.cos(ry), sy1=Math.sin(ry), cx1=Math.cos(rxa), sx1=Math.sin(rxa), br=1+Math.sin(t*1.6)*.018;
+        x.globalCompositeOperation="lighter";
+        for(const q of PT){ let X=q.x*cy1+q.z*sy1, Z=-q.x*sy1+q.z*cy1, Y=q.y*cx1-Z*sx1; Z=q.y*sx1+Z*cx1;
+          const n=Math.sin(q.x*5+t*5.5)*Math.sin(q.y*6-t*4.2)+Math.sin(q.z*7+t*7+q.j)*.6;
+          const d=br + sm*(.16*n + .1*q.k*Math.sin(t*14+q.j)) + ss*.015*Math.sin(t*3+q.j);
+          const per=1/(1-Z*.18), px=cx+X*Rr*d*per, py=cy+Y*Rr*d*per, dep=(Z+1)/2;
+          const al=(.12+dep*.75)*(.75+sm*.5), sz=(.9+dep*1.8+sm*q.k*1.2)*per;
+          const L=.72+dep*.28+sm*.08, pk=q.c<.35?1:q.c<.7?.45:0, rr=Math.min(255,Math.round((214+pk*30)*L)), gg=Math.min(255,Math.round((214-pk*38)*L)), bb=Math.min(255,Math.round((222-pk*14)*L));
+          x.fillStyle="rgba("+rr+","+gg+","+bb+","+al.toFixed(3)+")"; x.beginPath(); x.arc(px,py,sz,0,6.283); x.fill(); }
+        x.globalCompositeOperation="source-over"; }
       x.shadowBlur=0;
       if(talk&&Math.random()<sm*.45+.02) notes.push({x:cx+(Math.random()-.5)*Rr*1.6,y:cy-Rr*.5,vy:-(.8+Math.random()*1.6),vx:(Math.random()-.5),a:1,r:(Math.random()-.5)*.6,g:glyph[Math.random()*4|0],s:22+Math.random()*20});
       notes=notes.filter(n=>n.a>.03); for(const n of notes){ n.x+=n.vx+Math.sin(n.y*.05)*.4; n.y+=n.vy; n.a*=.983; x.save(); x.globalAlpha=n.a; x.translate(n.x,n.y); x.rotate(n.r); x.fillStyle="#e6f9ff"; x.shadowColor="#9fe4ff"; x.shadowBlur=10; x.font=n.s+"px serif"; x.fillText(n.g,0,0); x.restore(); }
