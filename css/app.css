@@ -372,7 +372,7 @@ body:has(.mzov) .trfab{display:none}
 .mzmute[aria-pressed="true"]{border-color:#ff8fa3!important;box-shadow:0 0 16px rgba(255,90,120,.45)!important}
 .mzbar{flex-wrap:wrap}
 .mzc canvas{position:absolute;inset:0;width:100%;height:100%}
-.mzbowwrap{right:17%;top:24%;width:22%;z-index:2}
+.mzbowwrap{right:auto;left:57%;top:32%;width:20%;z-index:2}
 /* Mozart: escenario de widgets + subtítulos */
 .mzov .mzholo{height:min(30vh,240px);transition:height .4s ease}
 .mzov.hasw .mzholo{height:min(17vh,140px)}

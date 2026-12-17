@@ -47,7 +47,7 @@ window.MZ_ORB = (function(){
   return {start};
 })();
 /* Versión fina: esfera en WebGL (raymarching con ruido 3D) + capa 2D para pentagrama y notas */
-window.MOZART_HOLO = ()=>`<div class="mzc"><canvas class="mzgl" width="480" height="480"></canvas><canvas class="mzorb" width="640" height="640"></canvas><div class="mzbowwrap">${window.MOZART_BOW("h")}</div></div>`;
+window.MOZART_HOLO = ()=>`<div class="mzc"><canvas class="mzhair" width="640" height="640"></canvas><canvas class="mzgl" width="480" height="480"></canvas><canvas class="mzorb" width="640" height="640"></canvas><div class="mzbowwrap">${window.MOZART_BOW("h")}</div></div>`;
 window.MZ_ORB = (function(){
   const VS="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   const FS=`precision highp float;uniform vec2 R;uniform float T,V,S;
@@ -69,7 +69,7 @@ window.MZ_ORB = (function(){
     vec3 L=normalize(vec3(-.5,.7,.8));float sp=pow(max(dot(reflect(-L,n),-rd),0.),48.);float df=.55+.45*max(dot(n,L),0.);
     c=c*df+sp*.9+fr*vec3(.4,.6,1.)*.6;
     float collar=smoothstep(.06,0.,abs(p.y+.78))*smoothstep(-.2,.3,n.z);c=mix(c,vec3(.86,.12,.24),collar*.85);
-    col=vec4(c,1.);}
+    col=vec4(c,clamp(.26+fr*.8+band*.3+sp*.8+collar*.6,0.,1.));}
    vec3 g=vec3(.55,.85,1.)*glow*(.05+V*.12);col.rgb+=g*(1.-col.a);col.a=max(col.a,clamp(length(g)*1.4,0.,1.));
    gl_FragColor=vec4(col.rgb*col.a,col.a);}`;
   let raf=null, notes=[], sm=0, ss=0;
@@ -79,8 +79,24 @@ window.MZ_ORB = (function(){
       if(!gl.getProgramParameter(prog,gl.LINK_STATUS)) prog=null; else { gl.useProgram(prog); const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
         const loc=gl.getAttribLocation(prog,"p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0); uR=gl.getUniformLocation(prog,"R"); uT=gl.getUniformLocation(prog,"T"); uV=gl.getUniformLocation(prog,"V"); uS=gl.getUniformLocation(prog,"S"); } }
     const x=cv2.getContext("2d"), W=cv2.width, H=cv2.height, cx=W/2, cy=H/2, Rr=W*0.305, glyph=["♪","♫","♩","♬"];
+
+    const hc=cv2.parentNode.querySelector(".mzhair"), hx=hc&&hc.getContext("2d");
+    const RX=cx+Rr*.6, RY=cy-Rr*.38, NS=150, SEG=18, strands=[];
+    for(let i=0;i<NS;i++){ const len=Rr*(1.0+Math.random()*.7), sl=len/SEG, ox=(Math.random()-.5)*Rr*.14, oy=(Math.random()-.5)*Rr*.08, fan=(Math.random()-.5), ph=Math.random()*6.28, clump=(i%7)/7;
+      const pts=[]; for(let k=0;k<=SEG;k++) pts.push({x:RX+ox+k*sl*.35,y:RY+oy+k*sl*.94,px:RX+ox+k*sl*.35,py:RY+oy+k*sl*.94});
+      const w=.6+Math.random()*1.4, sh=Math.random(); strands.push({pts,sl,ox,oy,ph,clump,fan,w,a:.22+Math.random()*.5,c:sh>.85?"255,255,255":sh>.4?"236,240,248":"214,220,232"}); }
+    function hair(t,talk,v){ if(!hx) return; hx.clearRect(0,0,W,H);
+      const bob=Math.sin(t*1.25)*Rr*.012, rootX=RX+Math.sin(t*.9)*Rr*.01, rootY=RY+bob;
+      for(const s of strands){ const P=s.pts; P[0].x=rootX+s.ox; P[0].y=rootY+s.oy;
+        const wind=Math.sin(t*1.1+s.clump*2.2)*.22+Math.sin(t*2.7+s.ph)*.07+(talk?Math.sin(t*9+s.ph)*v*.9:0);
+        for(let k=1;k<P.length;k++){ const q=P[k], vx=(q.x-q.px)*.955, vy=(q.y-q.py)*.955; q.px=q.x; q.py=q.y; const f=k/P.length; q.x+=vx+wind*f*1.2+(.32+s.fan*.55)*f*(1-f*.4); q.y+=vy+.30; }
+        for(let it=0;it<3;it++) for(let k=1;k<P.length;k++){ const a=P[k-1], b=P[k]; let dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||1, df=(d-s.sl)/d; if(k===1){ b.x-=dx*df; b.y-=dy*df; } else { a.x+=dx*df*.5; a.y+=dy*df*.5; b.x-=dx*df*.5; b.y-=dy*df*.5; } }
+        hx.beginPath(); hx.moveTo(P[0].x,P[0].y); for(let k=1;k<P.length-1;k++){ const mx=(P[k].x+P[k+1].x)/2, my=(P[k].y+P[k+1].y)/2; hx.quadraticCurveTo(P[k].x,P[k].y,mx,my); }
+        const L=P[P.length-1]; hx.lineTo(L.x,L.y);
+        hx.strokeStyle="rgba("+s.c+","+s.a+")"; hx.lineWidth=s.w; hx.stroke(); }
+      hx.save(); hx.strokeStyle="rgba(200,20,50,.9)"; hx.lineWidth=7; hx.beginPath(); hx.ellipse(rootX,rootY+Rr*.06,Rr*.09,Rr*.035,-.35,0,7); hx.stroke(); hx.restore(); }
     function frame(now){ if(!cv2.isConnected){ raf=null; return; } const t=(now-t0)/1000, talk=getState()==="talk", v=Math.min(1,getVol());
-      sm+=((talk?v:0)-sm)*.18; ss+=((talk?1:0)-ss)*.05;
+      sm+=((talk?v:0)-sm)*.18; ss+=((talk?1:0)-ss)*.05; hair(t,talk,sm);
       if(prog){ gl.viewport(0,0,cvGL.width,cvGL.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(uR,cvGL.width,cvGL.height); gl.uniform1f(uT,t); gl.uniform1f(uV,sm); gl.uniform1f(uS,ss); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
       x.clearRect(0,0,W,H);
       if(!prog){ const g=x.createRadialGradient(cx-Rr*.3,cy-Rr*.35,Rr*.1,cx,cy,Rr); g.addColorStop(0,"#fff"); g.addColorStop(1,"#7fa6e8"); x.fillStyle=g; x.beginPath(); x.arc(cx,cy,Rr*(1+sm*.08),0,7); x.fill(); }
