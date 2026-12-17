@@ -370,7 +370,7 @@ function breelTile(d){
   const rows=mine.map(b=>{ const s=brState(b), id=brId(b);
     const tag={done:brMeta[id]?'<span class="brtag ok">'+(brMeta[id].onTime?"A tiempo":"Tarde")+(brMeta[id].here?" · en el lugar":"")+'</span>':'',open:'<span class="brtag live">Abierto · quedan <b data-brleft="'+id+'">'+brLeft(b)+'</b></span>',late:'<span class="brtag">Llegó tarde, todavía cuenta</span>',missed:'<span class="brtag off">Se fue</span>',soon:'<span class="brtag">A una hora sorpresa '+brWhen(b)+'</span>'}[s];
     const btn=(s==="open"||s==="late")?'<button type="button" class="chip pri" data-br="'+id+'">Abrir las dos cámaras</button>':s==="done"?'<button type="button" class="chip" data-brv="'+id+'">Ver</button>':"";
-    return '<div class="brrow'+(s==="open"?" hot":"")+'"><div style="min-width:0"><b>B-Reel '+b.n+'</b> · '+esc(s==="soon"?brPlace(b):b.hint)+'<div>'+tag+'</div></div>'+btn+'</div>'; }).join("");
+    return '<div class="brrow'+(s==="open"?" hot":"")+'"><div style="min-width:0"><b>B-Reel '+b.n+'</b> · '+esc(s==="soon"?brPlace(b):b.hint)+((s==="open"||s==="late")&&b.shot?'<div class="brshot">Fotografíen: '+esc(b.shot)+'</div>':'')+'<div>'+tag+'</div></div>'+btn+'</div>'; }).join("");
   return '<div class="tile w2 brtile"><div class="lab">Reto B-Reel · dos cámaras</div><p class="sub" style="margin:4px 0 8px">Dos veces al día se abre por 15 minutos. Una foto con la cámara de atrás y otra de su cara, en el lugar donde deberían estar.</p>'+rows+("Notification" in window&&Notification.permission==="default"?'<div class="row"><button type="button" class="chip" data-brnot>Avisarme cuando se abra</button></div><p class="sub">El aviso llega mientras la app esté abierta o en segundo plano.</p>':'')+'</div>';
 }
 function brBind(root){ root.querySelectorAll("[data-brnot]").forEach(x=>x.addEventListener("click",async()=>{ try{ await Notification.requestPermission(); }catch(e){} refreshBr(); })); root.querySelectorAll("[data-br]").forEach(x=>x.addEventListener("click",()=>openBreel(x.dataset.br))); root.querySelectorAll("[data-brv]").forEach(x=>x.addEventListener("click",()=>viewBreel(x.dataset.brv))); }
@@ -402,7 +402,7 @@ async function openBreel(id){
   const b=BR.find(x=>brId(x)===id); if(!b) return; brCur=b; brShots=[];
   const herePromise=brHere(b);
   $("#layer").innerHTML='<div class="ar brcam"><video id="brv" playsinline muted autoplay></video><div class="brnocam" id="brNoCam" hidden><p>No se pudo abrir la cámara aquí. Toma la foto con tu teléfono:</p><label class="chip pri">Elegir foto<input type="file" accept="image/*" id="brFile" hidden></label></div>'+
-    '<div class="hud"><div class="tile"><div class="lab">B-Reel '+b.n+' · quedan <span data-brleft="'+id+'">'+brLeft(b)+'</span></div><b>'+esc(b.hint)+'</b></div><button type="button" class="chip" id="brX">Cerrar</button></div>'+
+    '<div class="hud"><div class="tile"><div class="lab">B-Reel '+b.n+' · quedan <span data-brleft="'+id+'">'+brLeft(b)+'</span></div><b>'+esc(b.shot||b.hint)+'</b>'+(b.shot?'<div class="sub">'+esc(b.hint)+'</div>':'')+'</div><button type="button" class="chip" id="brX">Cerrar</button></div>'+
     '<div class="brthumb" id="brThumb" hidden></div>'+
     '<div class="bar"><div class="msg" id="brMsg">1 de 2 · La cámara de atrás: el lugar.</div><button type="button" class="shutter" id="brShot" aria-label="Tomar foto"></button></div></div>';
   $("#brX").addEventListener("click",closeBreel);
@@ -433,8 +433,8 @@ let brKey="";
 function brLoop(){ const b=brOpenNow(); const k=brMine().map(brState).join(); if(brKey&&k!==brKey) refreshBr(); brKey=k;
   document.querySelectorAll("[data-brleft]").forEach(el=>{ const x=BR.find(y=>brId(y)===el.dataset.brleft); if(x) el.textContent=brLeft(x); });
   let bn=$("#brBanner"); if(b&&brState(b)==="open"&&!$("#layer").innerHTML){ if(!bn){ bn=document.createElement("button"); bn.type="button"; bn.id="brBanner"; bn.className="brbanner"; document.body.appendChild(bn); }
-      bn.innerHTML='<b>¡Es hora del B-Reel!</b><span>'+esc(b.hint)+' · quedan '+brLeft(b)+'</span>'; bn.onclick=()=>{ bn.remove(); openBreel(brId(b)); };
-      const id=brId(b); if(!brNotified[id]&&!demo){ brNotified[id]=1; ls.set("brnot",brNotified); if(navigator.vibrate) navigator.vibrate([200,100,200]); try{ if("Notification" in window&&Notification.permission==="granted") new Notification("¡Es hora del B-Reel!",{body:b.hint+" · tienen 15 minutos"}); }catch(e){} }
+      bn.innerHTML='<b>¡Es hora del B-Reel!</b><span>'+esc(b.shot||b.hint)+' · quedan '+brLeft(b)+'</span>'; bn.onclick=()=>{ bn.remove(); openBreel(brId(b)); };
+      const id=brId(b); if(!brNotified[id]&&!demo){ brNotified[id]=1; ls.set("brnot",brNotified); if(navigator.vibrate) navigator.vibrate([200,100,200]); try{ if("Notification" in window&&Notification.permission==="granted") new Notification("¡Es hora del B-Reel!",{body:(b.shot||b.hint)+" · tienen 15 minutos"}); }catch(e){} }
   } else if(bn) bn.remove(); }
 setInterval(brLoop,1000);
 

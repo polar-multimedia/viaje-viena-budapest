@@ -224,3 +224,4 @@ h2.sec{font-family:var(--f-disp);font-weight:600;font-size:28px;margin:8px 2px 1
 .brgal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .brg{aspect-ratio:3/4;border:0;border-radius:12px;background-size:cover;background-position:center;cursor:pointer}
 .brcam .bar{align-items:center}.brcam .msg{text-align:center}
+.brshot{margin-top:4px;font-weight:700;color:var(--accent)}
