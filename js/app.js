@@ -9,7 +9,7 @@ const CITYHEX = {vie:"#b9a7ff", bud:"#5fe0c2", reg:"#ffc46b"};
 /* ---------- utilidades ---------- */
 const $ = s=>document.querySelector(s);
 const esc = s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ls = {get(k,d){try{const v=localStorage.getItem("vb27."+k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set(k,v){try{localStorage.setItem("vb27."+k,JSON.stringify(v))}catch(e){}}};
+const ls = {get(k,d){try{const v=localStorage.getItem("vb27."+k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set(k,v){try{localStorage.setItem("vb27."+k,JSON.stringify(v))}catch(e){} try{ window.NUBE&&NUBE.mirror(k,v); }catch(e){}}};
 const fmtE = n=>Math.round(n).toLocaleString("es-MX")+" €";
 const km = (a,b)=>{const r=Math.PI/180,dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1])*r;const h=Math.sin(dLa/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)**2;return 12742*Math.asin(Math.sqrt(h));};
 const gmSearch = (lat,lon,q)=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q?q:lat+","+lon);
@@ -73,7 +73,7 @@ function route(){
   ({plan:renderPlan,mapa:renderMapa,pasaporte:renderPass,explorar:renderEx,votar:renderVotes,viaje:renderViaje})[h]();
   window.scrollTo(0,0); const ap=document.querySelector(".app"); if(ap) ap.scrollTop=0;
 }
-window.addEventListener("hashchange",route);
+window.addEventListener("hashchange",()=>{ route(); try{ window.NUBE&&NUBE.ev("pantalla",(location.hash||"#plan").slice(1)); }catch(e){} });
 function renderAll(){ route(); }
 
 /* ---------- votos (locales por ahora) ---------- */
@@ -166,7 +166,7 @@ function inRange(id){ const d=distTo(id), s=PMAP[id]; return d!=null&&s&&d<=s.r;
 let nearAnnounced = {};
 function checkNearby(){ PASS.forEach(s=>{ if(!got[s.id]&&inRange(s.id)&&!nearAnnounced[s.id]){ nearAnnounced[s.id]=1; toast("¡Hay un sello cerca: "+P[s.id][0]+"!"); if(navigator.vibrate) navigator.vibrate([60,40,60]); } }); }
 function initials(id){ return P[id][0].replace(/^(La |El |Los |Las )/,"").split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join("").toUpperCase(); }
-function catchStamp(id){ got[id]=Date.now(); ls.set("got",got); }
+function catchStamp(id){ got[id]=Date.now(); ls.set("got",got); try{ window.NUBE&&NUBE.ev("sello",id); }catch(e){} }
 function renderPass(){
   setBg("hero");
   const n=Object.keys(got).filter(k=>PMAP[k]).length, tot=PASS.length, leg=PASS.filter(s=>s.rar===3&&got[s.id]).length;
@@ -467,7 +467,7 @@ async function openBreel(id){
     if(brShots.length===1){ const t=$("#brThumb"); t.hidden=false; t.innerHTML=""; const cv=img instanceof HTMLCanvasElement?img:(()=>{const c=document.createElement("canvas");c.width=img.width;c.height=img.height;c.getContext("2d").drawImage(img,0,0);return c;})(); t.appendChild(cv); $("#brMsg").textContent="2 de 2 · Ahora tu cara."; await brStart("user"); return; }
     $("#brMsg").textContent="Guardando…"; if(brCam){ brCam.getTracks().forEach(t=>t.stop()); brCam=null; }
     const at=+brAt(b), onTime=demo&&id===brDemoId()?true:Date.now()<=at+BRWIN, here=await herePromise, meta={ts:Date.now(),onTime,here};
-    const blob=await brCompose(brShots[0],brShots[1],b,meta); try{ await brPut(id,blob); }catch(e){}
+    const blob=await brCompose(brShots[0],brShots[1],b,meta); try{ await brPut(id,blob); }catch(e){} try{ if(window.NUBE){ NUBE.photo(id,blob); NUBE.ev("breel",{id,onTime,here}); } }catch(e){}
     brMeta[id]=meta; ls.set("brmeta",brMeta); if(navigator.vibrate) navigator.vibrate([80,60,160]);
     closeBreel(); toast(onTime?"¡B-Reel a tiempo!":"B-Reel guardado"); viewBreel(id); };
   $("#brShot").addEventListener("click",()=>{ const v=$("#brv"); if(!v.hidden&&v.videoWidth) step(brFrame()); else $("#brFile").click(); });
@@ -481,8 +481,8 @@ async function viewBreel(id){ const b=BR.find(x=>brId(x)===id), m=brMeta[id]; co
   sheet('<div class="lab">B-Reel '+b.n+' · '+b.d+' de abril</div><h2>'+esc(brPlace(b))+'</h2><img src="'+url+'" alt="B-Reel en '+esc(brPlace(b))+'" style="width:100%;border-radius:18px;margin:6px 0 10px"><div class="row"><button type="button" class="chip pri" id="brShare">Compartir</button><a class="chip" href="'+url+'" download="'+name+'">Guardar en el teléfono</a></div>');
   $("#brShare").addEventListener("click",async()=>{ try{ const f=new File([blob],name,{type:"image/jpeg"}); if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],title:"B-Reel · "+brPlace(b)}); else toast("Usa «Guardar en el teléfono» y compártelo por WhatsApp"); }catch(e){} }); }
 async function breelGallery(el){ const done=brMine().filter(b=>brMeta[brId(b)]);
-  el.innerHTML='<div class="lab">Mis B-Reels</div><div class="big">'+done.length+' <span style="font-size:18px;color:var(--muted)">de '+brMine().length+'</span></div><div class="sub">'+done.filter(b=>brMeta[brId(b)].onTime).length+' a tiempo · '+done.filter(b=>brMeta[brId(b)].here).length+' en el lugar</div><div class="brgal"></div>';
-  const g=el.querySelector(".brgal");
+  el.innerHTML='<div class="lab">Mis B-Reels</div><div class="big">'+done.length+' <span style="font-size:18px;color:var(--muted)">de '+brMine().length+'</span></div><div class="sub">'+done.filter(b=>brMeta[brId(b)].onTime).length+' a tiempo · '+done.filter(b=>brMeta[brId(b)].here).length+' en el lugar</div><div class="brgal"></div>'+(window.NUBE&&NUBE.on?'<button type="button" class="chip" id="brGroup" style="margin-top:10px">Ver los B-Reels del grupo</button>':'');
+  const g=el.querySelector(".brgal"); const gb=el.querySelector("#brGroup"); if(gb) gb.addEventListener("click",openGroupBreels);
   for(const b of done){ const blob=await brGet(brId(b)); if(!blob||!el.isConnected) continue; const im=document.createElement("button"); im.type="button"; im.className="brg"; im.style.backgroundImage='url("'+URL.createObjectURL(blob)+'")'; im.setAttribute("aria-label","B-Reel en "+brPlace(b)); im.addEventListener("click",()=>viewBreel(brId(b))); g.appendChild(im); } }
 
 function refreshBr(){ if(!$("#s-plan").hidden) renderPlan(); if(!$("#s-pasaporte").hidden) renderPass(); }
@@ -534,7 +534,7 @@ function trConv(L1){ const pane=$("#trPane"), d=DAYS.find(x=>x.d===curDay), plac
       await navigator.mediaDevices.getUserMedia({audio:true});
       elConv=await elLib.Conversation.startSession({agentId:EL_AGENT, connectionType:"webrtc",
         dynamicVariables:{nombre:me?TRAVELERS[me].name:"viajero", lugar:place, idioma:LNAME[trLang]},
-        onMessage:m=>{ if(!m||!m.message) return; trLog.push({role:m.role==="user"?"user":"agent",text:m.message}); if($("#trLog")) draw(); },
+        onMessage:m=>{ if(!m||!m.message) return; try{ window.NUBE&&NUBE.ev("interprete",{rol:m.role,txt:String(m.message).slice(0,400)}); }catch(e){} trLog.push({role:m.role==="user"?"user":"agent",text:m.message}); if($("#trLog")) draw(); },
         onModeChange:m=>{ const n=$("#trNow"); if(n) n.textContent=m.mode==="speaking"?"Hablando…":"Escuchando…"; },
         onDisconnect:()=>{ elConv=null; const g=$("#elGo"); if(g){ g.firstChild.textContent="Iniciar intérprete"; $("#elMute").hidden=true; $("#trNow").textContent=""; } },
         onError:()=>{ const n=$("#trNow"); if(n) n.textContent="Hubo un problema con la conexión. Intenta de nuevo."; } });
@@ -647,7 +647,7 @@ function openMozart(intro){ closeMozart();
       mzConv=await elLib.Conversation.startSession({agentId:MZ_AGENT, connectionType:"webrtc",
         dynamicVariables:{nombre:me?TRAVELERS[me].name:"viajero", grupo:me?(TRAVELERS[me].role==="tour"?"Theo y For (tour)":"Salo y Areli (congreso)"):"los cuatro", hoy:mzHoy(), votos:mzVotos()},
         clientTools:{ mostrar_widget:({tipo,clave})=>{ mzWidget(tipo,clave); return "mostrado"; } },
-        onMessage:m=>{ if(!m||!m.message) return; mzSub(m.message,m.role==="user"?"user":"agent"); },
+        onMessage:m=>{ if(!m||!m.message) return; try{ if(m.role==="user"&&window.NUBE) NUBE.ev("mozart",String(m.message).slice(0,400)); }catch(e){} mzSub(m.message,m.role==="user"?"user":"agent"); },
         onModeChange:m=>{ holo.classList.toggle("talk",m.mode==="speaking"); holo.classList.remove("idle"); st.textContent=m.mode==="speaking"?"Mozart está hablando…":(mzMuted?"Micrófono en silencio · escríbale o actívelo":"Mozart le escucha…"); },
         onDisconnect:()=>{ mzConv=null; mzMuted=false; if(go.isConnected){ const mb=$("#mzMute"); mb.hidden=true; mb.setAttribute("aria-pressed","false"); mb.textContent="Silenciar mi micrófono"; go.textContent="Hablar con Mozart"; holo.classList.add("idle"); holo.classList.remove("talk"); st.textContent="Toca para hablar con Mozart"; } },
         onError:()=>{ st.textContent="Se cayó la conexión. Intente otra vez."; } });
@@ -657,7 +657,7 @@ function openMozart(intro){ closeMozart();
     go.disabled=false; };
   go.addEventListener("click",()=>{ if(mzConv){ mzStop(); } else start(); });
   $("#mzMute").addEventListener("click",e=>{ mzMuted=!mzMuted; try{ mzConv&&mzConv.setMicMuted(mzMuted); }catch(err){} const b=e.currentTarget; b.setAttribute("aria-pressed",mzMuted); b.textContent=mzMuted?"Activar mi micrófono":"Silenciar mi micrófono"; holo.classList.toggle("muted",mzMuted); if(!holo.classList.contains("talk")) st.textContent=mzMuted?"Micrófono en silencio · escríbale o actívelo":"Mozart le escucha…"; });
-  $("#mzIn").addEventListener("keydown",e=>{ if(e.key!=="Enter") return; const q=e.target.value.trim(); if(!q) return; e.target.value=""; if(mzConv){ try{ mzConv.sendUserMessage(q); }catch(err){} } else start(q); });
+  $("#mzIn").addEventListener("keydown",e=>{ if(e.key!=="Enter") return; const q=e.target.value.trim(); if(!q) return; e.target.value=""; try{ window.NUBE&&NUBE.ev("mozart",q.slice(0,400)); }catch(e){} if(mzConv){ try{ mzConv.sendUserMessage(q); }catch(err){} } else start(q); });
   if(intro) start(intro);
 }
 (function(){ const b=document.getElementById("mzNav"); if(!b) return; b.addEventListener("click",()=>openMozart());
@@ -680,7 +680,24 @@ const MINUET=(()=>{ const N={D3:146.83,G3:196,A3:220,B3:246.94,C4:261.63,D4:293.
     stop(){ playing=false; timers.forEach(clearTimeout); timers=[]; try{ ctx&&ctx.suspend(); }catch(e){} }, get on(){ return playing; } };
 })();
 
+/* ---------- puente con la nube ---------- */
+async function openGroupBreels(){
+  $("#layer").innerHTML='<div class="mzgal"><div class="mztop" style="padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 8px"><div><b>B-Reels del grupo</b><small>Los cuatro viajeros</small></div><button type="button" class="chip mzgx">Cerrar</button></div><div class="grpgal" id="grpGal"><p class="sub" style="padding:14px">Cargando…</p></div></div>';
+  $("#layer .mzgx").addEventListener("click",()=>{ $("#layer").innerHTML=""; });
+  let list=[]; try{ list=await NUBE.groupPhotos(); }catch(e){}
+  const g=$("#grpGal"); if(!g) return; if(!list.length){ g.innerHTML='<p class="sub" style="padding:14px">Todavía nadie ha subido B-Reels.</p>'; return; } g.innerHTML="";
+  for(const it of list){ if(!TRAVELERS[it.who]) continue; const f=document.createElement("figure"); const b=BR.find(x=>brId(x)===it.id); f.innerHTML='<div class="grpimg"></div><figcaption>'+avatar(it.who,22)+' <b>'+esc(TRAVELERS[it.who].name)+'</b> · '+esc(b?brPlace(b):"")+(it.meta&&it.meta.onTime?' · a tiempo':'')+'</figcaption>'; g.appendChild(f);
+    NUBE.photoData(it.who,it.id).then(d=>{ if(d) f.querySelector(".grpimg").style.backgroundImage='url("'+d+'")'; }).catch(()=>{}); } }
+window.__app={
+  enterCloud(k){ if(!TRAVELERS[k]) return; if(me!==k||!$("#welcome").hidden){ me=k; ls.set("me",k); $("#welcome").hidden=true; try{ MINUET.stop(); }catch(e){} sel=null; header(); renderAll(); } },
+  mergeVotes(o){ for(const [k,v] of Object.entries(o)) if(k!==me) votes[k]=v; if((location.hash||"").slice(1)==="votar") renderVotes(); }
+};
+window.avatar=avatar; window.TRAVELERS=TRAVELERS;
+
 /* ---------- arranque ---------- */
 try{ speechSynthesis.getVoices(); }catch(e){}
-if(me&&TRAVELERS[me]&&ls.get("pin."+me,null)){ header(); renderAll(); } else { renderAll(); welcome(); }
+const nubeWho=(()=>{ try{ return localStorage.getItem("vb27.nube.who"); }catch(e){ return null; } })(), inUrl=/[?&](inv|oobCode)=/.test(location.search);
+if(inUrl){ renderAll(); }
+else if(nubeWho&&TRAVELERS[nubeWho]){ me=nubeWho; header(); renderAll(); }
+else if(me&&TRAVELERS[me]&&ls.get("pin."+me,null)){ header(); renderAll(); } else { renderAll(); welcome(); }
 })();
