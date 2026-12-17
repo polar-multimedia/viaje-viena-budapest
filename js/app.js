@@ -104,8 +104,24 @@ async function fillWx(el, d){
   const now = j&&j.current ? '<div class="sub" style="margin-top:6px"><span class="live">Ahora en '+w.name+': '+Math.round(j.current.temperature_2m)+'° · '+WXCODE(j.current.weather_code)+'</span></div>' : '';
   el.innerHTML='<div class="lab">Clima · '+w.name+'</div><div class="big">'+w.avg[0]+'°<span style="font-size:18px;color:var(--muted)"> / '+w.avg[1]+'°</span></div>'+(fore||'<div class="sub">Promedio de abril</div>')+now;
 }
-async function fillFx(el){ const r=await liveFx(); if(!el.isConnected) return;
-  el.innerHTML='<div class="lab">Tipo de cambio</div>'+(r?'<div class="big" style="font-size:26px">1 € = '+r.MXN.toFixed(2)+'<span style="font-size:15px;color:var(--muted)"> MXN</span></div><div class="sub">1 € = '+Math.round(r.HUF)+' forintos</div><div class="sub" style="margin-top:6px"><span class="live">Tipo de cambio de hoy</span></div>':'<div class="sub">Sin conexión. 1 € ≈ 366 HUF</div>'); }
+let fxCur=null, fxPicked=false, fxAmt=ls.get("fxamt",10);
+async function fillFx(el){ let r=await liveFx(); if(!el.isConnected) return; const live=!!r;
+  if(r) ls.set("fxlast",{r,t:Date.now()}); else { const c=ls.get("fxlast",null); r=c?c.r:{MXN:20.5,HUF:395,USD:1.08}; }
+  const d=DAYS.find(x=>x.d===curDay); if(!fxPicked) fxCur=(d&&[11,12,13,14,15,16,17].includes(d.d))?"HUF":"EUR";
+  const C={EUR:["€","Euros",1],HUF:["Ft","Forintos (florín)",r.HUF],USD:["US$","Dólares",r.USD],MXN:["$","Pesos",r.MXN]};
+  const toMxn=(a,c)=>a/C[c][2]*r.MXN, fmt=(n,c)=>(c==="HUF"?Math.round(n).toLocaleString("es-MX"):n.toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2}));
+  el.innerHTML='<div class="lab">Convertidor a pesos</div><div class="fxrow"><input id="fxIn" type="text" inputmode="decimal" value="'+fxAmt+'" aria-label="Cantidad"><div class="seg fxseg">'+["EUR","HUF","USD"].map(c=>'<button type="button" class="chip" data-fx="'+c+'" aria-pressed="'+(c===fxCur)+'">'+C[c][0]+' '+C[c][1]+'</button>').join("")+'</div></div>'+
+    '<div class="fxres"><span class="big" id="fxOut"></span><span class="sub">pesos mexicanos</span></div>'+
+    '<div class="fxquick" id="fxQuick"></div>'+
+    '<div class="sub" style="margin-top:6px">1 € = '+r.MXN.toFixed(2)+' MXN · 1 € = '+Math.round(r.HUF)+' Ft · 1 US$ = '+(r.MXN/r.USD).toFixed(2)+' MXN'+(live?' · <span class="live">Tipo de cambio de hoy</span>':' · último tipo de cambio guardado')+'</div>';
+  const inp=el.querySelector("#fxIn"), out=el.querySelector("#fxOut"), qk=el.querySelector("#fxQuick");
+  const calc=()=>{ const a=parseFloat(String(inp.value).replace(/\s/g,"").replace(",","."))||0; fxAmt=inp.value; ls.set("fxamt",inp.value);
+    out.textContent="$ "+fmt(toMxn(a,fxCur),"MXN");
+    const ex=fxCur==="HUF"?[1000,5000,10000,20000]:[5,10,20,50]; qk.innerHTML=ex.map(v=>'<button type="button" class="fxq" data-v="'+v+'"><b>'+C[fxCur][0]+' '+v.toLocaleString("es-MX")+'</b><span>$ '+fmt(toMxn(v,fxCur),"MXN")+'</span></button>').join("");
+    qk.querySelectorAll(".fxq").forEach(b=>b.onclick=()=>{ inp.value=b.dataset.v; calc(); }); };
+  inp.addEventListener("input",calc);
+  el.querySelectorAll("[data-fx]").forEach(b=>b.addEventListener("click",()=>{ fxCur=b.dataset.fx; fxPicked=true; el.querySelectorAll("[data-fx]").forEach(x=>x.setAttribute("aria-pressed",x===b)); calc(); }));
+  calc(); }
 function countdown(){ const ms=new Date(T.START)-new Date(); if(ms>0){ const d=Math.ceil(ms/864e5); return '<div class="lab">Faltan</div><div class="big">'+d+'</div><div class="sub">días para despegar · KL 686</div>'; }
   const end=new Date("2027-04-19T23:59:00-06:00"); if(new Date()<end){ return '<div class="lab">Día del viaje</div><div class="big">'+(Math.floor(-ms/864e5)+1)+' / 14</div><div class="sub">¡Disfrútenlo!</div>'; }
   return '<div class="lab">Viaje</div><div class="mid">Terminado</div><div class="sub">Que regresen las fotos.</div>'; }
@@ -246,7 +262,7 @@ function renderPlan(){
   h+='<div class="tile w2"><div class="who" role="group" aria-label="Ver el plan de"><span class="lab" style="margin-right:4px">Plan de</span>'+ALLK.map(k=>'<button type="button" class="wb" data-k="'+k+'" aria-pressed="'+S.has(k)+'" style="'+avBg(k)+'" aria-label="'+TRAVELERS[k].name+'" title="'+TRAVELERS[k].name+'">'+TRAVELERS[k].name[0]+'</button>').join("")+'<button type="button" class="wb all" data-k="*" aria-pressed="'+(S.size===4)+'">Todos</button></div></div>';
   h+=stops.length?stops.map(s=>stopTile(s,d)).join(""):'<div class="tile w2"><div class="sub">Nada para esta selección este día.</div></div>';
   h+='<div class="tile w2" data-live="steps">'+stepsTile()+'</div>';
-  h+='<div class="tile" id="fxTile"><div class="lab">Tipo de cambio</div><div class="sub">Cargando…</div></div>';
+  h+='<div class="tile w2" id="fxTile"><div class="lab">Convertidor a pesos</div><div class="sub">Cargando…</div></div>';
   h+='<div class="tile"><div class="lab">En vivo</div><div class="row" style="flex-direction:column;align-items:stretch">'+liveLinks(d)+'</div></div>';
   h+='</div>';
   const el=$("#s-plan"); el.innerHTML=h; brBind(el); bindWxWidget(el,d);
