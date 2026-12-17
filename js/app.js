@@ -66,7 +66,7 @@ function route(){
   TABS.forEach(t=>$("#s-"+t).hidden=t!==h);
   document.querySelectorAll("nav.bar a").forEach(a=>a.getAttribute("href")==="#"+h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   ({plan:renderPlan,mapa:renderMapa,pasaporte:renderPass,explorar:renderEx,votar:renderVotes,viaje:renderViaje})[h]();
-  window.scrollTo(0,0);
+  window.scrollTo(0,0); const ap=document.querySelector(".app"); if(ap) ap.scrollTop=0;
 }
 window.addEventListener("hashchange",route);
 function renderAll(){ route(); }

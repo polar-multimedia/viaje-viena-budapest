@@ -421,3 +421,12 @@ body:has(.mzov) .trfab{display:none}
 .mzbowwrap{filter:drop-shadow(0 0 6px rgba(90,110,230,.6))}
 .mzholo .mzbeam{background:linear-gradient(0deg,rgba(255,140,200,calc(.2 + var(--v)*.3)),transparent 80%)}
 .mzholo .mzbase{background:radial-gradient(closest-side,rgba(255,180,220,.9),rgba(220,90,160,.3) 60%,transparent);box-shadow:0 0 30px rgba(255,130,200,.6)}
+
+/* Marco vertical 9:16 fijo en pantallas anchas (compu, tablet, teléfono acostado) */
+@media (min-aspect-ratio: 10/16){
+  html{height:100%;overflow:hidden;background:radial-gradient(90% 80% at 50% 10%,#16233f 0%,#070b1c 55%,#03040a 100%)}
+  body{position:relative;box-sizing:border-box;height:calc(100dvh - 28px);width:calc((100dvh - 28px) * 9 / 16);margin:14px auto;overflow:hidden;transform:translateZ(0);border-radius:36px;
+    box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 0 9px #0d111c,0 0 0 10px rgba(255,255,255,.14),0 30px 80px rgba(0,0,0,.6)}
+  .app{height:100%;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;max-width:none;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .app::-webkit-scrollbar{display:none}
+}
