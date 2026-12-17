@@ -317,3 +317,37 @@ nav.bar a[aria-current="page"]::after{opacity:.9}
 .trimg{width:100%;max-height:240px;object-fit:cover;border-radius:16px;margin:10px 0}
 .msg2{display:block}
 .trtalk.one{grid-template-columns:1fr}
+/* Mozart */
+.mzfab{bottom:calc(env(safe-area-inset-bottom,0px) + 142px)}
+.mzmini{width:26px;height:26px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:radial-gradient(circle,#123a52,#050a14)}
+.mzmini svg{width:34px;height:40px;margin-top:6px}
+.mzov{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px);background:radial-gradient(120% 70% at 50% 18%,#0b2740 0%,#050811 60%,#020308 100%);color:#fff}
+.mztop{display:flex;justify-content:space-between;align-items:center}
+.mztop b{font-family:var(--f-disp);font-size:24px;display:block}.mztop small{color:#8fd7ef;font-size:12px;letter-spacing:.08em}
+.mzholo{--v:0;position:relative;height:min(38vh,300px);flex:none;display:grid;place-items:center;perspective:700px;margin:4px 0}
+.mzspin{width:min(54vw,220px);transform-style:preserve-3d;animation:mzsway 7s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(110,220,255,.55)) drop-shadow(0 0 40px rgba(110,220,255,.25))}
+.mz-fig{width:100%;height:auto;display:block;opacity:.92;animation:mzflick 5s infinite}
+@keyframes mzsway{0%,100%{transform:rotateY(-16deg) translateY(0)}50%{transform:rotateY(16deg) translateY(-6px)}}
+@keyframes mzflick{0%,92%,100%{opacity:.92}93%{opacity:.55}94%{opacity:.95}96%{opacity:.7}}
+.mz-back{transform-box:fill-box;transform-origin:0 0}
+.mzholo .mz-bow{transform-box:fill-box;transform-origin:center;animation:mzbow 3s ease-in-out infinite}
+@keyframes mzbow{50%{transform:rotate(6deg)}}
+.mz-mouth{transform-box:fill-box;transform-origin:center;transform:scaleY(calc(1 + var(--v)*4))}
+.mzholo.talk .mzspin{filter:drop-shadow(0 0 18px rgba(130,230,255,.8)) drop-shadow(0 0 60px rgba(130,230,255,.4))}
+.mz-eyes{transform-box:fill-box;transform-origin:center;animation:mzblink 4.5s infinite}
+@keyframes mzblink{0%,96%,100%{transform:scaleY(1)}98%{transform:scaleY(.1)}}
+.mzscan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(160,240,255,.08) 0 1px,transparent 1px 4px);mask:radial-gradient(closest-side,#000 60%,transparent);animation:mzscan 3s linear infinite}
+@keyframes mzscan{to{background-position:0 40px}}
+.mzbeam{position:absolute;bottom:4%;left:50%;width:62%;height:96%;transform:translateX(-50%);background:linear-gradient(0deg,rgba(110,220,255,calc(.22 + var(--v)*.3)),transparent 80%);clip-path:polygon(38% 100%,62% 100%,100% 0,0 0);filter:blur(4px)}
+.mzbase{position:absolute;bottom:2%;left:50%;width:46%;height:16px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(150,235,255,.9),rgba(60,160,220,.3) 60%,transparent);box-shadow:0 0 30px rgba(110,220,255,.6)}
+.mzholo.idle .mzspin{opacity:.85}
+.mzstate{text-align:center;color:#8fd7ef;font-size:14px;min-height:20px}
+.mzlog{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px 2px}
+.mzcard{align-self:stretch;padding:12px 14px;border-radius:18px;border:1px solid rgba(140,225,255,.35);background:linear-gradient(180deg,rgba(20,50,72,.7),rgba(6,14,24,.85));box-shadow:0 0 22px rgba(110,220,255,.15);animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+.mzcard b{font-size:17px}.mzcard .lab{color:#8fd7ef}.mzcard p{margin:4px 0}
+.mzl{margin:6px 0;padding-left:0;list-style:none;font-size:14px}.mzl li{padding:3px 0;border-top:1px solid rgba(255,255,255,.08)}.mzl li span{display:inline-block;min-width:64px;color:#8fd7ef}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.mzbar{display:flex;gap:8px;align-items:center}
+.mzbar input{flex:1;min-width:0;padding:12px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:16px}
+#welcome .mus{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:2}
+body:has(.mzov) .trfab{display:none}

@@ -43,6 +43,8 @@ function welcome(){
   const w=$("#welcome"); w.hidden=false;
   w.innerHTML='<svg class="d2t" viewBox="0 0 360 90" aria-hidden="true"><defs><linearGradient id="riv" x1="0" x2="1"><stop offset="0" stop-color="#5b8def" stop-opacity=".1"/><stop offset=".45" stop-color="#7fb2ff"/><stop offset=".8" stop-color="#b9a7ff"/><stop offset="1" stop-color="#ff8fb3" stop-opacity="0"/></linearGradient><mask id="rivm"><rect width="250" height="90" fill="url(#rivfade)"/></mask><linearGradient id="rivfade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".15" stop-color="#fff"/><stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g mask="url(#rivm)"><g class="wave w1"><path d="M-360 60 q 22.5 -10 45 0 q 22.5 10 45 0 q 22.5 -10 45 0 q 22.5 10 45 0 q 22.5 -10 45 0 q 22.5 10 45 0 q 22.5 -10 45 0 q 22.5 10 45 0 q 22.5 -10 45 0 q 22.5 10 45 0 q 22.5 -10 45 0 q 22.5 10 45 0 q 22.5 -10 45 0 q 22.5 10 45 0 q 22.5 -10 45 0 q 22.5 10 45 0" stroke="url(#riv)" stroke-width="3" fill="none"/></g><g class="wave w2"><path d="M-360 70 q 22.5 -7 45 0 q 22.5 7 45 0 q 22.5 -7 45 0 q 22.5 7 45 0 q 22.5 -7 45 0 q 22.5 7 45 0 q 22.5 -7 45 0 q 22.5 7 45 0 q 22.5 -7 45 0 q 22.5 7 45 0 q 22.5 -7 45 0 q 22.5 7 45 0 q 22.5 -7 45 0 q 22.5 7 45 0 q 22.5 -7 45 0 q 22.5 7 45 0" stroke="url(#riv)" stroke-width="2" fill="none" opacity=".6"/></g><g class="wave w3"><path d="M-360 50 q 22.5 -6 45 0 q 22.5 6 45 0 q 22.5 -6 45 0 q 22.5 6 45 0 q 22.5 -6 45 0 q 22.5 6 45 0 q 22.5 -6 45 0 q 22.5 6 45 0 q 22.5 -6 45 0 q 22.5 6 45 0 q 22.5 -6 45 0 q 22.5 6 45 0 q 22.5 -6 45 0 q 22.5 6 45 0 q 22.5 -6 45 0 q 22.5 6 45 0" stroke="url(#riv)" stroke-width="1.5" fill="none" opacity=".4"/></g></g><circle class="drift" r="3" fill="#fff"/><g class="tul" style="--d:0.00s;transform-origin:248px 86px"><path d="M248 86 V42" stroke="#5fbf7a" stroke-width="2.4" stroke-linecap="round"/><path d="M248 80 q -9 -6 -10 -16 q 8 3 10 12" fill="#4caf6e"/><path class="cup" d="M248 42 c -7 0 -9 -6 -9 -13 l 4 4 l 5 -7 l 5 7 l 4 -4 c 0 7 -2 13 -9 13z" fill="#ff5d8f"/></g><g class="tul" style="--d:0.35s;transform-origin:272px 86px"><path d="M272 86 V34" stroke="#5fbf7a" stroke-width="2.4" stroke-linecap="round"/><path d="M272 80 q -9 -6 -10 -16 q 8 3 10 12" fill="#4caf6e"/><path class="cup" d="M272 34 c -7 0 -9 -6 -9 -13 l 4 4 l 5 -7 l 5 7 l 4 -4 c 0 7 -2 13 -9 13z" fill="#ffd27a"/></g><g class="tul" style="--d:0.70s;transform-origin:296px 86px"><path d="M296 86 V46" stroke="#5fbf7a" stroke-width="2.4" stroke-linecap="round"/><path d="M296 80 q -9 -6 -10 -16 q 8 3 10 12" fill="#4caf6e"/><path class="cup" d="M296 46 c -7 0 -9 -6 -9 -13 l 4 4 l 5 -7 l 5 7 l 4 -4 c 0 7 -2 13 -9 13z" fill="#ff7a59"/></g><g class="tul" style="--d:1.05s;transform-origin:320px 86px"><path d="M320 86 V36" stroke="#5fbf7a" stroke-width="2.4" stroke-linecap="round"/><path d="M320 80 q -9 -6 -10 -16 q 8 3 10 12" fill="#4caf6e"/><path class="cup" d="M320 36 c -7 0 -9 -6 -9 -13 l 4 4 l 5 -7 l 5 7 l 4 -4 c 0 7 -2 13 -9 13z" fill="#c58cff"/></g><g class="tul" style="--d:1.40s;transform-origin:344px 86px"><path d="M344 86 V44" stroke="#5fbf7a" stroke-width="2.4" stroke-linecap="round"/><path d="M344 80 q -9 -6 -10 -16 q 8 3 10 12" fill="#4caf6e"/><path class="cup" d="M344 44 c -7 0 -9 -6 -9 -13 l 4 4 l 5 -7 l 5 7 l 4 -4 c 0 7 -2 13 -9 13z" fill="#ff5d8f"/></g></svg><h1 class="d2th"><span class="dan">Del Danubio</span> <span class="tul-t">a los tulipanes.</span></h1><p>Viena, Budapest, la ruta entre las dos y Keukenhof para cerrar. Elige tu nombre para entrar.</p><div class="people">'+ALLK.map(k=>'<button type="button" data-k="'+k+'">'+avatar(k,40)+'<span><b>'+TRAVELERS[k].name+'</b><small>'+TRAVELERS[k].note+'</small></span></button>').join("")+'</div>';
   w.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>pinScreen(b.dataset.k)));
+  if(!$("#musBtn")){ w.insertAdjacentHTML("afterbegin",'<button type="button" class="chip mus" id="musBtn" aria-pressed="false">♪ Minueto</button>'); $("#musBtn").addEventListener("click",e=>{ e.stopPropagation(); if(MINUET.on) MINUET.stop(); else MINUET.start(); e.currentTarget.setAttribute("aria-pressed",MINUET.on); }); }
+  if(!w.dataset.mus){ w.dataset.mus=1; w.addEventListener("pointerdown",ev=>{ if(ev.target.closest("#musBtn")){ w.dataset.played=1; return; } if(!w.dataset.played){ w.dataset.played=1; MINUET.start(); const b=$("#musBtn"); if(b) b.setAttribute("aria-pressed","true"); } },{once:false}); }
 }
 function pinScreen(k){
   const w=$("#welcome"), saved=ls.get("pin."+k,null), creating=!saved; let buf="", first=null;
@@ -53,7 +55,7 @@ function pinScreen(k){
       else if(hashPin(buf)===saved) enter(k); else { buf=""; draw("PIN incorrecto. Intenta otra vez."); } },180); };
   draw();
 }
-function enter(k){ me=k; ls.set("me",k); $("#welcome").hidden=true; sel=null; header(); renderAll(); }
+function enter(k){ try{ MINUET.stop(); }catch(e){} me=k; ls.set("me",k); $("#welcome").hidden=true; sel=null; header(); renderAll(); }
 function header(){ if(!me) return; const t=TRAVELERS[me]; $("#meAv").textContent=t.name[0]; $("#meAv").setAttribute("style",avBg(me)); $("#meName").textContent=t.name; }
 $("#meBtn").addEventListener("click",welcome);
 
@@ -163,9 +165,10 @@ function stampSheet(id){
   const s=PMAP[id], has=!!got[id], d=distTo(id);
   const dist = d==null?'Activa la exploración para saber qué tan lejos estás.':(d<=s.r?'<b style="color:var(--ok)">Estás aquí.</b> Ya puedes atraparlo.':'Estás a '+(d>1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m')+'. Acércate a menos de '+s.r+' m.');
   sheet('<div class="lab" style="color:var(--r'+s.rar+')">'+RAR[s.rar]+' · '+esc(s.city)+'</div><h2>'+esc(P[id][0])+'</h2>'+(has?'<p class="story">'+esc(s.story)+'</p><p class="sub">Atrapado el '+new Date(got[id]).toLocaleDateString("es-MX",{day:"numeric",month:"long"})+'</p>':'<p>La historia de este lugar se desbloquea cuando atrapes su sello.</p><p class="sub">'+dist+'</p>')+
-    '<div class="row"><button type="button" class="chip pri" id="goAr">'+(has?'Verlo en realidad aumentada':'Abrir cámara y atraparlo')+'</button>'+(has?'<button type="button" class="chip" id="hear">Escuchar la historia</button>':'')+'<a class="chip" target="_blank" rel="noopener" href="'+gmSearch(P[id][1],P[id][2],P[id][0])+'">Cómo llegar</a></div>');
+    '<div class="row"><button type="button" class="chip pri" id="goAr">'+(has?'Verlo en realidad aumentada':'Abrir cámara y atraparlo')+'</button>'+(has?'<button type="button" class="chip" id="hear">Escuchar la historia</button><button type="button" class="chip" id="hearMz">Que Mozart me la cuente</button>':'')+'<a class="chip" target="_blank" rel="noopener" href="'+gmSearch(P[id][1],P[id][2],P[id][0])+'">Cómo llegar</a></div>');
   $("#goAr").addEventListener("click",()=>{ closeSheet(); openAr(id); });
   if(has) $("#hear").addEventListener("click",()=>speak(s.story));
+  if(has) $("#hearMz").addEventListener("click",()=>{ closeSheet(); openMozart("Estoy en "+P[id][0]+" (clave "+id+"). Cuéntame su historia."); });
 }
 function speak(text){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="es-MX"; const v=speechSynthesis.getVoices().find(v=>/^es(-|_)(MX|US|419)/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang)); if(v) u.voice=v; u.rate=.98; speechSynthesis.speak(u); }catch(e){ toast("Este teléfono no puede leer en voz alta"); } }
 let arStream=null;
@@ -177,7 +180,7 @@ async function openAr(id){
     '<div class="bar"><div class="msg" id="arMsg">'+(has?'Ya es tuyo. Toca para escuchar su historia.':can?'Toca el sello para atraparlo.':'Todavía estás lejos. Acércate para atraparlo.')+'</div>'+(has?'<button type="button" class="chip pri" id="arHear">Escuchar la historia</button>':can?'<button type="button" class="chip pri" id="arCatch">Atrapar sello</button>':'')+'</div></div>';
   try{ arStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false}); $("#arv").srcObject=arStream; }
   catch(e){ $("#arv").hidden=true; $("#arf").hidden=false; }
-  const doCatch=()=>{ if(got[id]) { speak(s.story); return; } catchStamp(id); burst(); $("#arMsg").textContent="¡Atrapado! "+P[id][0]+" ya está en tu pasaporte."; const b=$("#arCatch"); if(b){ b.textContent="Escuchar la historia"; b.id="arHear"; b.onclick=()=>speak(s.story); } if(navigator.vibrate) navigator.vibrate([80,60,160]); setTimeout(()=>speak(s.story),900); };
+  const doCatch=()=>{ if(got[id]) { speak(s.story); return; } catchStamp(id); burst(); $("#arMsg").textContent="¡Atrapado! "+P[id][0]+" ya está en tu pasaporte."; const b=$("#arCatch"); if(b){ b.textContent="Escuchar la historia"; b.id="arHear"; b.onclick=()=>speak(s.story); } if(navigator.vibrate) navigator.vibrate([80,60,160]); setTimeout(()=>speak(s.story),900); const bb=$("#arMsg"); if(bb&&!$("#arMz")) bb.insertAdjacentHTML("afterend",'<button type="button" class="chip" id="arMz">Que Mozart me la cuente</button>'); const mzb=$("#arMz"); if(mzb) mzb.onclick=()=>{ try{ speechSynthesis.cancel(); }catch(e){} closeAr(); openMozart("Acabo de llegar a "+P[id][0]+" (clave "+id+") y atrapé su sello. Cuéntame su historia."); }; };
   $("#arX").addEventListener("click",closeAr);
   if($("#arCatch")) $("#arCatch").addEventListener("click",doCatch);
   if($("#arHear")) $("#arHear").addEventListener("click",()=>speak(s.story));
@@ -544,6 +547,82 @@ function trFrases(L1){ const pane=$("#trPane");
   pane.querySelectorAll("[data-ph]").forEach(b=>b.addEventListener("click",()=>{ const t=TR.phrases[+b.dataset.ph][1][trLang]; trSpeak(t,L1.voice); trBig(t,trLang); }));
 }
 (function(){ const b=document.createElement("button"); b.type="button"; b.className="trfab"; b.setAttribute("aria-label","Traductor"); b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h10M8 3v2M5 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8"/><path d="M13 21l4-10 4 10M14.5 17.5h5"/></svg><span>Traducir</span>'; b.addEventListener("click",openTrad); document.body.appendChild(b); })();
+
+
+/* ---------- Mozart: concierge con voz, holograma y widgets ---------- */
+const MZ_AGENT="agent_0301ma0rkjk5fxjtadtvn30xw02r"; let mzConv=null, mzRaf=null;
+function mzHoy(){ const t=new Date(); if(t.getFullYear()===2027&&t.getMonth()===3&&t.getDate()>=6&&t.getDate()<=19){ const d=DAYS.find(x=>x.d===t.getDate()); return d.w+" "+d.d+" de abril (día "+d.d+"), en "+d.cityName; }
+  const d=DAYS.find(x=>x.d===curDay); return "antes del viaje (hoy es "+t.toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"})+"); en la app está viendo el día "+d.d+" de abril, "+d.cityName; }
+function mzVotos(){ return POLLS.map(p=>{ const l=leading(p.id); return p.q+": "+(l?l.label:"sin votos"); }).join("; "); }
+function mzCard(tipo,clave){ clave=String(clave||"").trim(); let h="";
+  if(tipo==="dia"||tipo==="ruta"){ const d=DAYS.find(x=>x.d===parseInt(clave,10)); if(!d) return "";
+    const st=dayStops(d), pts=dayPts(d).map(placeLL).filter(Boolean);
+    h='<div class="lab">'+d.w+' '+d.d+' de abril · '+esc(d.cityName)+'</div><b>'+esc(d.title)+'</b>'+(tipo==="dia"?'<ul class="mzl">'+st.slice(0,7).map(s=>'<li><span>'+esc(s.t)+'</span>'+esc(s.name)+'</li>').join("")+'</ul>':'')+
+      '<div class="row"><button type="button" class="chip" data-mzday="'+d.d+'">Ver el día</button>'+(pts.length?'<a class="chip pri" target="_blank" rel="noopener" href="'+gmDir(pts,d.city==="reg"?"driving":"walking")+'">Ruta en Google Maps</a>':'')+'</div>'; }
+  else if(tipo==="lugar"){ const p=P[clave]; if(!p) return ""; const st=PMAP[clave], dd=distTo(clave);
+    h='<div class="lab">Lugar'+(st?' · sello '+RAR[st.rar].toLowerCase():'')+'</div><b>'+esc(p[0])+'</b>'+(HI[clave]?'<ul class="mzl">'+HI[clave].slice(0,3).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+(dd!=null?'<p class="sub">Estás a '+(dd>1000?(dd/1000).toFixed(1)+' km':Math.round(dd)+' m')+'</p>':'')+
+      '<div class="row"><a class="chip pri" target="_blank" rel="noopener" href="'+gmSearch(p[1],p[2],p[0])+'">Cómo llegar</a>'+(st?'<button type="button" class="chip" data-mzstamp="'+clave+'">Ver sello</button>':'')+'</div>'; }
+  else if(tipo==="vuelo"){ const f=FLIGHTS[clave.toUpperCase().replace(/\s/g,"")]; if(!f) return ""; const k=clave.toUpperCase().replace(/\s/g,"");
+    h='<div class="lab">Vuelo</div><b>'+esc(f.title)+'</b><table class="tbl">'+f.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join("")+(me&&SEATS[me]&&SEATS[me][k]?'<tr class="me"><td>Tu asiento</td><td>'+SEATS[me][k]+'</td></tr>':'')+'</table><div class="row"><a class="chip" target="_blank" rel="noopener" href="https://www.flightradar24.com/data/flights/'+k.toLowerCase()+'"><span class="live">Estado en vivo</span></a></div>'; }
+  else if(tipo==="hotel"){ const ho=clave==="hotelroyal"?{name:"Hotel Royal",area:"Singerstraße 3, Viena",note:"Noches del 7 al 10, a 2 minutos de la catedral.",lat:48.2079,lon:16.3724}:HOTELS.find(x=>x.id===clave); if(!ho) return "";
+    h='<div class="lab">Hotel</div><b>'+esc(ho.name)+'</b><p class="sub">'+esc(ho.area)+'</p><p>'+esc(ho.note)+'</p><div class="row"><a class="chip pri" target="_blank" rel="noopener" href="'+gmSearch(ho.lat,ho.lon,ho.name)+'">Cómo llegar</a></div>'; }
+  else if(tipo==="clima"){ const [c,dn]=clave.split(":"); const w=WX[c]; if(!w) return ""; const id="mzwx"+Math.random().toString(36).slice(2);
+    h='<div class="lab">Clima · '+esc(w.name)+(dn?' · '+dn+' de abril':'')+'</div><div id="'+id+'" class="wxp" style="margin-top:6px">'+wxIcon(2,40)+'<div class="wxpn"><b>'+esc(w.name)+'</b><span>Abril típico</span></div><div class="wxpt"><b>'+w.avg[0]+'°</b><em>'+w.avg[1]+'°</em></div></div>';
+    setTimeout(async()=>{ const j=await liveWx(c), el=document.getElementById(id); if(!el||!j||!j.daily) return; const i=dn?j.daily.time.indexOf(tripDate(+dn)):-1;
+      if(i>=0) el.innerHTML=wxIcon(j.daily.weather_code[i],40)+'<div class="wxpn"><b>'+esc(w.name)+'</b><span>'+WXCODE(j.daily.weather_code[i])+'</span></div><div class="wxpt"><b>'+Math.round(j.daily.temperature_2m_max[i])+'°</b><em>'+Math.round(j.daily.temperature_2m_min[i])+'°</em></div>';
+      else if(j.current) el.querySelector(".wxpn span").innerHTML='Abril típico · <span class="live">hoy '+Math.round(j.current.temperature_2m)+'°</span>'; },0); }
+  else if(tipo==="votacion"){ const p=POLLS.find(x=>x.id===clave); if(!p) return ""; const l=leading(p.id);
+    h='<div class="lab">Votación</div><b>'+esc(p.q)+'</b><p>'+(l?'Va ganando: '+esc(l.label):'Todavía nadie vota')+'</p><div class="row"><a class="chip pri" href="#votar">Votar</a></div>'; }
+  else if(tipo==="presupuesto"){ h='<div class="lab">Presupuesto por persona</div><table class="tbl">'+BUDGET.map(b=>'<tr><td>'+esc(b[0])+'</td><td>'+b[2]+'–'+b[3]+' €</td></tr>').join("")+'</table>'; }
+  else if(tipo==="info"){ h='<div class="lab">Datos útiles</div>'+INFO.slice(0,3).map(([t,l])=>'<p><b>'+esc(t)+'</b><br>'+esc(l[0])+'</p>').join(""); }
+  return h?'<div class="mzcard">'+h+'</div>':""; }
+function mzAdd(html){ const log=$("#mzLog"); if(!log||!html) return; log.insertAdjacentHTML("beforeend",html); log.scrollTop=log.scrollHeight;
+  log.querySelectorAll("[data-mzday]").forEach(b=>b.onclick=()=>{ curDay=+b.dataset.mzday; closeMozart(); location.hash="plan"; renderPlan(); });
+  log.querySelectorAll("[data-mzstamp]").forEach(b=>b.onclick=()=>{ const k=b.dataset.mzstamp; closeMozart(); stampSheet(k); }); }
+function mzAnim(){ const fig=document.querySelector(".mzholo"); if(!fig){ mzRaf=null; return; } let v=0; try{ if(mzConv) v=mzConv.getOutputVolume(); }catch(e){}
+  fig.style.setProperty("--v",Math.min(1,v*2.2).toFixed(3)); mzRaf=requestAnimationFrame(mzAnim); }
+async function mzStop(){ if(mzConv){ const c=mzConv; mzConv=null; try{ await c.endSession(); }catch(e){} } }
+function closeMozart(){ mzStop(); cancelAnimationFrame(mzRaf); mzRaf=null; const o=$("#mozart"); if(o) o.remove(); }
+function openMozart(intro){ closeMozart();
+  document.body.insertAdjacentHTML("beforeend",'<div id="mozart" class="mzov" role="dialog" aria-modal="true" aria-label="Mozart, su concierge"><div class="mztop"><div><b>Mozart</b><small>Su concierge vienés</small></div><button type="button" class="chip" id="mzX">Cerrar</button></div>'+
+   '<div class="mzholo idle"><div class="mzbeam"></div><div class="mzspin">'+window.MOZART_SVG('b')+'</div><div class="mzscan"></div><div class="mzbase"></div></div>'+
+   '<div class="mzstate" id="mzState">Toca para hablar con Mozart</div><div class="mzlog" id="mzLog"></div>'+
+   '<div class="mzbar"><button type="button" class="chip pri" id="mzGo">Hablar con Mozart</button><input id="mzIn" placeholder="O escríbele aquí…" enterkeyhint="send"></div></div>');
+  $("#mzX").addEventListener("click",closeMozart);
+  const holo=document.querySelector(".mzholo"), st=$("#mzState"), go=$("#mzGo"), log=$("#mzLog");
+  const start=async(text)=>{ go.disabled=true; st.textContent="Mozart afina su violín…";
+    try{ if(!elLib) elLib=await import("https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.39.0/+esm");
+      await navigator.mediaDevices.getUserMedia({audio:true});
+      mzConv=await elLib.Conversation.startSession({agentId:MZ_AGENT, connectionType:"webrtc",
+        dynamicVariables:{nombre:me?TRAVELERS[me].name:"viajero", grupo:me?(TRAVELERS[me].role==="tour"?"Theo y For (tour)":"Salo y Areli (congreso)"):"los cuatro", hoy:mzHoy(), votos:mzVotos()},
+        clientTools:{ mostrar_widget:({tipo,clave})=>{ mzAdd(mzCard(tipo,clave)); return "mostrado"; } },
+        onMessage:m=>{ if(!m||!m.message) return; mzAdd('<div class="msg2 '+(m.role==="user"?"tthem":"tme")+'"><small>'+(m.role==="user"?"Tú":"Mozart")+'</small><p>'+esc(m.message)+'</p></div>'); },
+        onModeChange:m=>{ holo.classList.toggle("talk",m.mode==="speaking"); holo.classList.remove("idle"); st.textContent=m.mode==="speaking"?"Mozart está hablando…":"Mozart le escucha…"; },
+        onDisconnect:()=>{ mzConv=null; if(go.isConnected){ go.textContent="Hablar con Mozart"; holo.classList.add("idle"); holo.classList.remove("talk"); st.textContent="Toca para hablar con Mozart"; } },
+        onError:()=>{ st.textContent="Se cayó la conexión. Intente otra vez."; } });
+      go.textContent="Terminar"; st.textContent="Mozart le escucha…"; if(!mzRaf) mzAnim();
+      if(text) setTimeout(()=>{ try{ mzConv&&mzConv.sendUserMessage(text); }catch(e){} },900);
+    }catch(e){ mzConv=null; st.textContent=e&&e.name==="NotAllowedError"?"Permita el micrófono para hablar con Mozart.":"No se pudo conectar. Revise su internet."; }
+    go.disabled=false; };
+  go.addEventListener("click",()=>{ if(mzConv){ mzStop(); } else start(); });
+  $("#mzIn").addEventListener("keydown",e=>{ if(e.key!=="Enter") return; const q=e.target.value.trim(); if(!q) return; e.target.value=""; if(mzConv){ try{ mzConv.sendUserMessage(q); }catch(err){} } else start(q); });
+  if(intro) start(intro);
+}
+(function(){ const b=document.createElement("button"); b.type="button"; b.className="trfab mzfab"; b.setAttribute("aria-label","Mozart, su concierge"); b.innerHTML='<span class="mzmini">'+window.MOZART_SVG('a')+'</span><span>Mozart</span>'; b.addEventListener("click",()=>openMozart()); document.body.appendChild(b); })();
+
+/* ---------- Minueto de bienvenida (sintetizado en el navegador) ---------- */
+const MINUET=(()=>{ const N={D3:146.83,G3:196,A3:220,B3:246.94,C4:261.63,D4:293.66,E4:329.63,"F#4":369.99,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,"F#5":739.99,G5:783.99};
+  const A=[["D5",1],["G4",.5],["A4",.5],["B4",.5],["C5",.5],["D5",1],["G4",1],["G4",1],["E5",1],["C5",.5],["D5",.5],["E5",.5],["F#5",.5],["G5",1],["G4",1],["G4",1],["C5",1],["D5",.5],["C5",.5],["B4",.5],["A4",.5],["B4",1],["C5",.5],["B4",.5],["A4",.5],["G4",.5]];
+  const mel=[...A,["F#4",1],["G4",.5],["A4",.5],["B4",.5],["G4",.5],["A4",3],...A,["A4",1],["B4",.5],["A4",.5],["G4",.5],["F#4",.5],["G4",3]].map(([n,d])=>[N[n],d]);
+  const bar=["G3","B3","C4","B3","A3","G3","D4","D3"], bass=[...bar,...bar.slice(0,6),"D4","G3"].map(n=>[N[n],3]);
+  let ctx=null, playing=false, timers=[];
+  function pluck(f,t,dur,vol,type){ const o=ctx.createOscillator(), g=ctx.createGain(), fl=ctx.createBiquadFilter(); o.type=type; o.frequency.value=f; fl.type="lowpass"; fl.frequency.value=2600;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.008); g.gain.exponentialRampToValueAtTime(.0008,t+Math.max(.25,dur*1.6)); o.connect(fl).connect(g).connect(ctx.destination); o.start(t); o.stop(t+dur*1.7+.05); }
+  function once(t0){ const q=.5; let t=t0; mel.forEach(([f,d])=>{ pluck(f,t,d*q,.16,"sawtooth"); pluck(f*2,t,d*q,.03,"triangle"); t+=d*q; }); let tb=t0; bass.forEach(([f,d])=>{ pluck(f,tb,1.2,.12,"triangle"); tb+=d*q; }); return t-t0; }
+  function loop(){ if(!playing) return; const len=once(ctx.currentTime+.05); timers.push(setTimeout(loop,(len+1.2)*1000)); }
+  return { start(){ if(playing) return; try{ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); ctx.resume(); playing=true; loop(); }catch(e){} },
+    stop(){ playing=false; timers.forEach(clearTimeout); timers=[]; try{ ctx&&ctx.suspend(); }catch(e){} }, get on(){ return playing; } };
+})();
 
 /* ---------- arranque ---------- */
 try{ speechSynthesis.getVoices(); }catch(e){}
