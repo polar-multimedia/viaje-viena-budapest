@@ -75,11 +75,11 @@ async function finishLink(link){
   let em=LS.get("email"); if(!em){ em=prompt("Para confirmar, escribe el correo al que llegó el enlace:"); if(!em) return false; }
   try{ await signInWithEmailLink(auth, em, link); LS.set("email",null);
     const tok=new URL(link).searchParams.get("inv") || (new URL(new URL(link).searchParams.get("continueUrl")||BASE).searchParams.get("inv")) || LS.get("inv");
-    if(tok) LS.set("inv",tok); return true;
+    if(tok) LS.set("pending",tok); return true;
   }catch(e){ if(msg) msg.textContent="No se pudo entrar: "+(e.code||e.message); else screen('<h1>No se pudo entrar</h1><p>El enlace ya se usó o caducó. Abre tu invitación otra vez para pedir uno nuevo.</p>'); return false; }
 }
 async function claim(user){
-  const tok=LS.get("inv")||qs.get("inv"); if(!tok) return null;
+  const tok=LS.get("pending"); if(!tok) return null; LS.set("pending",null);
   const inv=(await get(R("invites/"+tok))).val(); if(!inv||!inv.who) return null;
   const upd={}; upd["members/"+user.uid]={ who:inv.who, token:tok, email:user.email||"", consent:{ v:CONSENT_V, ts:Number(LS.get("consent"))||Date.now() }, since: serverTimestamp() }; upd["claims/"+inv.who]=user.uid;
   await update(R(""), upd); return inv.who;
@@ -99,12 +99,11 @@ async function activate(k){ who=k; N.on=true; LS.set("who",k);
   if(isSignInWithEmailLink(auth, location.href)){ screen('<p class="nbsmall">Entrando…</p>'); await finishLink(location.href); }
   onAuthStateChanged(auth, async user => {
     if(user){ uid=user.uid; let k=null;
-      try{ const m=(await get(R("members/"+user.uid))).val(); k = m&&m.who; if(!k) k=await claim(user); }catch(e){ console.warn("nube",e); }
+      let bad=false; try{ const m=(await get(R("members/"+user.uid))).val(); k = m&&m.who; if(!k) k=await claim(user); }catch(e){ bad=true; console.warn("nube",e); }
+      if(bad&&!k){ screen('<h1>No pudimos activar tu acceso</h1><p>Puede que esta invitación ya la haya usado otra persona. Pídele a Polar un enlace nuevo.</p>'); return; }
       if(k){ activate(k); return; }
-      if(String(user.email||"").endsWith("@polarmultimedia.com")){ return; } // cuenta de Polar sin invitación: modo vista previa
     }
-    const tok=qs.get("inv"); if(tok && !user) inviteFlow(tok);
-    else if(tok && user) screen('<h1>Invitación no válida</h1><p>Este lugar ya lo tomó otra persona. Pídele a Polar un enlace nuevo.</p>');
+    const tok=qs.get("inv"); if(tok) inviteFlow(tok); // sin sesión de viajero: mostrar la invitación
   });
 })();
 N.salir = () => signOut(auth).then(()=>{ LS.set("who",null); location.href=BASE; });
