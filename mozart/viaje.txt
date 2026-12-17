@@ -1,0 +1,149 @@
+VIAJEROS: Theo (tour, guía de For en Viena), For (tour, primera vez en Viena), Salo y Areli (van al congreso WCO-IOF-ESCEO en Viena del 8 al 11).
+
+ITINERARIO (día de abril 2027 · clave de día = número):
+
+DÍA 6 (Mar 6 de abril) · Vuelo · México → Ámsterdam
+- 20:05 · los cuatro · Vuelo KL 686 a Ámsterdam [vuelo:KL686]. Lleguen al AICM, Terminal 1, unas 3 horas antes. Equipaje: 2 maletas de 23 kg por persona.
+
+DÍA 7 (Mié 7 de abril) · Viena · Llegada a Viena
+- 17:20 · los cuatro · Vuelo KL 1905 a Viena [vuelo:KL1905]. Conexión en Ámsterdam de 2 h 35 min.
+- 20:15 · los cuatro · Check-in en el Hotel Royal [lugar:hotelroyal]. Singerstraße 3, a 2 minutos de la catedral. Noches del 7 al 10. Del aeropuerto: unos 25 min en taxi, o tren a Wien Mitte y U3 a Stephansplatz.
+- Noche · los cuatro · Cena de schnitzel en Figlmüller [lugar:figlmuller]. A 4 minutos a pie del hotel. Reserven, porque llegan tarde. Costo: ≈ 30 € cena con bebida.
+
+DÍA 8 (Jue 8 de abril) · Viena · Schönbrunn y apertura del congreso
+- 8:30 · los cuatro · Palacio de Schönbrunn [lugar:schonbrunn]. La residencia de verano de los Habsburgo. Jardines y Gloriette gratis. El congreso empieza en la tarde, así que hoy pueden ir los cuatro. Costo: 38 € (40 salas) · 28 € versión corta. Horario: 8:30–17:30.
+- 14:00 · Theo y For · Naschmarkt [lugar:naschmarkt]. Mercado de comida, especias y cafés. Costo: Entrada gratis · comida ≈ 15 €.
+- 14:15 · Salo y Areli · Sesión WHO-ESCEO Bone and Joint [lugar:viecon]. Auditorio 1, VIECON. Desde el hotel: U1 a Praterstern y U2 a Messe-Prater, unos 20 min. Termina: 16:30.
+- 16:30 · Salo y Areli · Ceremonia de inauguración [lugar:viecon]. Logros de IOF y ESCEO, mejores artículos clínicos de 2026, nuevos fármacos para osteoporosis, «Klimt y la medicina» y la nueva definición de sarcopenia. Termina: 18:15.
+- 18:15 · Salo y Areli · Simposio satélite y evento social [lugar:viecon]. Simposio patrocinado hasta las 19:45 y networking de 19:45 a 20:30.
+- Noche · Theo y For · Heuriger en Grinzing [lugar:grinzing]. Taberna de vino nuevo en las afueras. Tranvía 38; muchas solo aceptan efectivo. Salo y Areli salen del congreso a las 20:30. Costo: 20–30 € por persona.
+
+DÍA 9 (Vie 9 de abril) · Viena · Congreso y Viena judía
+- 8:00 · Salo y Areli · Simposios de desayuno [lugar:viecon]. Auditorios 1 y 2, VIECON.
+- 9:00 · Salo y Areli · Sesiones científicas I y II [lugar:viecon]. Plenarias sobre envejecimiento musculoesquelético y osteoporosis en enfermedad renal crónica. Termina: 12:00.
+- 12:15 · Salo y Areli · Simposios de comida [lugar:viecon]. Auditorios 1 y 2. Termina: 13:45.
+- 14:00 · Salo y Areli · Meet-the-Expert y simposios ESCEO [lugar:viecon]. Sarcopenia, hormonas, fracturas en enfermedades neurológicas, embarazo y osteoporosis, cómo suspender denosumab y pósters seleccionados. Termina: 15:00.
+- 15:00 · Salo y Areli · Sesión científica III [lugar:viecon]. Ejercicio y nutrición, e inteligencia artificial en enfermedad musculoesquelética. Termina: 17:00.
+- 17:00 · Salo y Areli · Simposios satélite [lugar:viecon]. Patrocinados hasta las 18:30 y un simposio más hasta las 19:30.
+- 9:00 · Theo y For · Hofburg y Museo de Sisí [lugar:hofburg]. Departamentos imperiales y museo de la emperatriz. Costo: ≈ 20 €. Horario: 9:00–17:30.
+- 11:30 · Theo y For · Catedral de San Esteban [lugar:stephansdom]. El símbolo de Viena. Costo: Nave gratis.
+- 12:30 · Theo y For · Pausa en Café Sacher o Demel [lugar:sacher]. La Sachertorte original con un café vienés. Costo: ≈ 14 € rebanada + melange.
+- 14:00 · Theo y For · Museo Judío de Viena [lugar:jmw]. Un boleto para las dos sedes (Dorotheergasse y Judenplatz). Hoy es el único día: cierra en sábado. Costo: 15 € las dos sedes. Horario: 10:00–18:00; Judenplatz vie hasta 17:00.
+- Noche · los cuatro · Ópera Estatal [lugar:oper]. Hay cuatro funciones posibles del 8 al 10; elijan en Votar. Este viernes dan Il barbiere di Siviglia, pero Salo y Areli terminan el congreso a las 19:30. Costo: De pie 13–18 € · asiento desde 15 €.
+
+DÍA 10 (Sáb 10 de abril) · Viena · Klimt y el Prater
+- Todo el día · Salo y Areli · Sesiones del congreso [lugar:viecon]. El programa del sábado todavía no está publicado.
+- 9:00 · Theo y For · Belvedere Superior [lugar:belvedere]. La mayor colección de Klimt, con «El beso». Costo: 23 € en línea. Horario: 9:00–18:00.
+- 12:30 · Theo y For · Casa Hundertwasser [lugar:hundertwasser]. Edificio de colores; se ve desde la calle. Costo: Gratis.
+- Tarde · los cuatro · Noria del Prater [lugar:prater]. La noria de 1897, 65 m de altura. Está a 10 minutos a pie del VIECON. Costo: 14.50 €. Horario: 9:00–23:45.
+
+DÍA 11 (Dom 11 de abril) · Ruta · Viena → Sopron → Győr → Budapest
+- Todo el día · Salo y Areli · Último día del congreso [lugar:viecon]. El congreso termina hoy y hoy salen a Budapest. Decidan si salen más tarde o se saltan este día.
+- 8:30 · los cuatro · Recoger el coche [lugar:vienna]. Unos 280 km en total con las paradas. Compren antes las viñetas de Austria y Hungría.
+- 9:30 · los cuatro · Sopron [lugar:sopron]. A 64 km de Viena, una hora. Casco histórico medieval y barroco junto a la frontera. Costo: Pasear es gratis.
+- 12:30 · los cuatro · Győr y su sinagoga [lugar:gyor]. A 96 km de Sopron. Centro barroco peatonal y la sinagoga de 1870. Buen lugar para comer.
+- 15:00 · los cuatro · Abadía de Pannonhalma (opcional) [lugar:pannonhalma]. A 20 km de Győr. Abadía benedictina de 996, Patrimonio de la UNESCO. Mar–dom 9:00–16:00. Costo: ≈ 17 €.
+- Noche · los cuatro · Llegada a Budapest, cena y hotel [lugar:budapest]. De Győr a Budapest son 121 km, unos 90 minutos. Check-in y coche al garaje del hotel.
+
+DÍA 12 (Lun 12 de abril) · Budapest · Barrio Judío y Pest
+- 9:45 · los cuatro · Sinagoga Dohány [lugar:dohany]. La más grande de Europa, con museo y el Árbol de la Vida. Costo: 14,500 HUF ≈ 40 €. Horario: dom–jue 10–18, vie hasta 16; cerrada sáb.
+- 11:30 · los cuatro · Sinagoga Rumbach [lugar:rumbach]. Restaurada en 2021. Boleto aparte del de Dohány.
+- 13:00 · los cuatro · Comida kosher en Kazinczy [lugar:szimpla]. Carmel, Hanna, Kosher Deli o Tel Aviv Café. Costo: ≈ 25 €.
+- 15:30 · los cuatro · Basílica + cúpula [lugar:basilica].  Costo: 6,800 HUF ≈ 19 €.
+- Noche · los cuatro · Szimpla Kert [lugar:szimpla]. El ruin bar original. Costo: Entrada gratis · cerveza 950–1,350 HUF.
+
+DÍA 13 (Mar 13 de abril) · Budapest · Buda, Parlamento y termas
+- 9:00 · los cuatro · Bastión de los Pescadores [lugar:bastion]. Abajo es gratis; antes de las 9:00 todo es gratis. Costo: Torres ≈ 5 €.
+- 11:00 · los cuatro · Palacio Real [lugar:palace]. Patios y miradores. Costo: Gratis.
+- 12:30 · los cuatro · Cruzar el Puente de las Cadenas [lugar:chain]. A pie, de Buda a Pest. Costo: Gratis.
+- 15:00 · los cuatro · Parlamento [lugar:parliament]. Visita guiada; reserven 1 a 3 semanas antes. Costo: 14,000 HUF ≈ 38 €.
+- 16:15 · los cuatro · Zapatos en la orilla del Danubio [lugar:shoes]. Memorial del Holocausto. Costo: Gratis.
+- 17:30 · los cuatro · Termas Széchenyi [lugar:szechenyi].  Costo: ≈ 36 € entre semana.
+- 21:00 · los cuatro · Crucero nocturno por el Danubio [lugar:legenda]. 1 hora frente al Parlamento iluminado. Costo: 21 € (Legenda, muelle 7).
+
+DÍA 14 (Mié 14 de abril) · Excursión · Excursión a elegir · encuesta d14
+- Opción A · los cuatro · Eger [lugar:eger]. A 132 km, unas 2 horas. Castillo, baños turcos y el Valle de las Mujeres Hermosas, famoso por su vino tinto Egri.
+- Opción B · los cuatro · Pécs [lugar:pecs]. A 209 km. Huellas romanas y otomanas, como la Mezquita de Pasha Qasim, y una necrópolis paleocristiana de la UNESCO.
+- Opción C · los cuatro · Tokaj [lugar:tokaj]. A 230 km. Bodegas subterráneas y catas de Tokaji Aszú, la denominación de origen cerrada más antigua del mundo (1737).
+- Opción D · los cuatro · Recodo del Danubio [lugar:szentendre]. Szentendre, el pueblo de los artistas; la ciudadela de Visegrád y la basílica de Esztergom. Costo: Visegrád ≈ 8 € · Esztergom ≈ 15 €.
+
+DÍA 15 (Jue 15 de abril) · Excursión · Excursión a elegir · encuesta d15
+- Opción A · los cuatro · Eger [lugar:eger]. Castillo, baños turcos y vino tinto Egri. 132 km.
+- Opción B · los cuatro · Pécs [lugar:pecs]. Huellas romanas y otomanas. 209 km.
+- Opción C · los cuatro · Tokaj [lugar:tokaj]. Bodegas subterráneas y catas de Tokaji Aszú. 230 km.
+- Opción D · los cuatro · Recodo del Danubio [lugar:szentendre]. Szentendre, Visegrád y Esztergom. Costo: Visegrád ≈ 8 € · Esztergom ≈ 15 €.
+
+DÍA 16 (Vie 16 de abril) · Excursión · Excursión a elegir · encuesta d16
+- Opción A · los cuatro · Eger [lugar:eger]. Castillo, baños turcos y vino tinto Egri. 132 km.
+- Opción B · los cuatro · Pécs [lugar:pecs]. Huellas romanas y otomanas. 209 km.
+- Opción C · los cuatro · Tokaj [lugar:tokaj]. Bodegas y catas de Tokaji Aszú. 230 km.
+- Opción D · los cuatro · Recodo del Danubio [lugar:szentendre]. Szentendre, Visegrád y Esztergom. Costo: Visegrád ≈ 8 € · Esztergom ≈ 15 €.
+- Opción E · los cuatro · Día libre en Budapest [lugar:market]. Mercado Central, compras y lo que quede pendiente de la ciudad. Costo: Desayuno en el mercado ≈ 8 €.
+
+DÍA 17 (Sáb 17 de abril) · Ruta · Budapest → Tihany → Bratislava
+- 8:30 · los cuatro · Salida de Budapest [lugar:budapest]. Check-out y coche. Día largo de carretera: unos 370 km en total.
+- 9:30 · los cuatro · Székesfehérvár [lugar:szekesfehervar]. Antigua sede real donde se coronaban los reyes de Hungría, a 65 km. Jardín de Ruinas Romanas, Catedral de San Esteban y el Juego del Reloj. Costo: Centro gratis · ruinas con entrada.
+- 13:00 · los cuatro · Tihany, en el Lago Balaton [lugar:tihany]. A 70 km. Abadía de 1055 sobre la península, vista al lago y campos de lavanda. Buen lugar para comer. Costo: Abadía ≈ 9 €.
+- 16:00 · los cuatro · Rumbo a Bratislava [lugar:bratislava]. Unos 230 km, cerca de 3 horas por Győr. Necesitan la viñeta de Eslovaquia.
+- Noche · los cuatro · Roset Hotel & Residence [lugar:bratislava]. Edificio Art Nouveau en el casco antiguo, a 5 minutos a pie de la plaza principal. Noche: Sáb 17 → dom 18; Dirección: Štúrova 10, Bratislava; Entrada: Desde las 15:00; Estacionamiento: 20 € por noche, lugares limitados; Desayuno: Bufé incluido, 7:00 a 10:00.
+
+DÍA 18 (Dom 18 de abril) · Ruta · Bratislava → Viena → Ámsterdam
+- 9:30 · los cuatro · Castillo y casco antiguo de Bratislava [lugar:bratislava]. Castillo blanco de cuatro torres con vista al Danubio y casco antiguo peatonal. Costo: Terrazas gratis · museo 14 €. Museo: 10:00–18:00, cierra martes.
+- 15:30 · los cuatro · Al aeropuerto de Viena y devolver el coche [lugar:vieair]. Unos 60 km. Lleguen hacia las 17:00. Falta confirmar que se puede devolver en el aeropuerto.
+- 19:55 · los cuatro · Vuelo KL 1906 a Ámsterdam [vuelo:KL1906]. Terminal 1 del aeropuerto de Viena.
+- 22:30 · los cuatro · Hotel Landgoed Oud Poelgeest [lugar:poelgeest]. Hotel en el parque de un castillo, junto a Leiden. Unos 25 minutos desde Schiphol; Keukenhof queda a 15 minutos. Noche: Dom 18 → lun 19; Dirección: Poelgeesterweg 1, Oegstgeest; Salida: 10:00; Estacionamiento: Gratis; Desayuno: Bufé, 19.50 € por persona.
+
+DÍA 19 (Lun 19 de abril) · Holanda · Keukenhof y regreso
+- 9:30 · los cuatro · Jardines de Keukenhof [lugar:keukenhof]. Entradas compradas: 4 de adulto, con llegada entre las 9:30 y las 10:00. En la entrada escanean el QR: lleven el celular con el brillo al máximo. Llegada: Entre 9:30 y 10:00; Estacionamiento: Pase para 1 coche en P1 o P2; Dirección: Stationsweg 166a, Lisse.
+- 11:15 · los cuatro · Al aeropuerto de Schiphol [lugar:schiphol]. Unos 25 a 30 minutos en coche. Lleguen hacia las 11:45. Falta rentar un coche en Schiphol la noche del 18.
+- 14:25 · los cuatro · Vuelo KL 685 a Ciudad de México [vuelo:KL685]. Llegan a las 17:59, hora de México.
+
+VUELOS (clave = código):
+- KL686: KL 686 · Ciudad de México → Ámsterdam. Sale Mar 6 · 20:05 · Terminal 1; Llega Mié 7 · 14:45 · Ámsterdam; Clase Premium turista · Boeing 777. Asientos: Areli 14A, Salo 14C, Theo 12K, For 12H
+- KL1905: KL 1905 · Ámsterdam → Viena. Sale Mié 7 · 17:20; Llega Mié 7 · 19:05 · Terminal 3; Clase Turista · Boeing 737. Asientos: Areli 18D, Salo 18C, Theo 17B, For 17A
+- KL1906: KL 1906 · Viena → Ámsterdam. Sale Dom 18 · 19:55 · Terminal 1; Llega Dom 18 · 21:50 · Ámsterdam; Clase Turista · Airbus A321neo. Asientos: Areli 22D, Salo 22C, Theo 20B, For 20A
+- KL685: KL 685 · Ámsterdam → Ciudad de México. Sale Lun 19 · 14:25; Llega Lun 19 · 17:59 · Terminal 1; Clase Premium turista · Boeing 777. Asientos: Areli 12A, Salo 12C, Theo 14A, For 14C
+
+HOTELES:
+- hotelroyal: Hotel Royal, Singerstraße 3, Viena, a 2 min de la catedral. Noches del 7 al 10.
+- intercontinental: InterContinental Budapest, Apáczai Csere János u. 12-14 · junto al Danubio. Frente al Danubio con vista al Castillo, a 3 minutos del Puente de las Cadenas. Precio: Cotizar. Estacionamiento: Preguntar por garaje y precio. Transporte: M1 Vörösmarty tér · tranvía 2. (Opción para Budapest del 11 al 16, se decide por votación)
+- beke: Radisson Blu Béke, Teréz körút 43 · junto a Nyugati. Renovado en 2022. Metro y tranvía en la puerta. Precio: ≈ 117–133 USD/noche (2026). Estacionamiento: Garaje vigilado · 25 €/día. Transporte: M3 Nyugati · tranvías 4, 6. (Opción para Budapest del 11 al 16, se decide por votación)
+- courtyard: Courtyard by Marriott City Center, József körút 5 · a pie del Barrio Judío. Sobre el Gran Bulevar: fácil entrar y salir en coche. Precio: Cotizar. Estacionamiento: Garaje para 200 coches · 20–28 €/día. Transporte: M2 Blaha Lujza tér · tranvías 4, 6. (Opción para Budapest del 11 al 16, se decide por votación)
+- vibe: Mamaison VIBE Hotel Downtown, Mérleg utca 4 · centro de Pest. Hotel de diseño a pasos de la Basílica y del Puente de las Cadenas. Precio: Cotizar. Estacionamiento: Preguntar por estacionamiento. Transporte: M1 Vörösmarty tér · Deák Ferenc tér. (Opción para Budapest del 11 al 16, se decide por votación)
+
+VOTACIONES (clave):
+- opera: Funciones en la Ópera Estatal Opciones: Jue 8 · Tristan und Isolde / Vie 9 · Il barbiere di Siviglia / Sáb 10 · Manon Lescaut / Sáb 10 · Música de cámara / No quiero ir
+- d14: Excursión del miércoles 14 Opciones: Eger / Pécs / Tokaj / Recodo del Danubio
+- d15: Excursión del jueves 15 Opciones: Eger / Pécs / Tokaj / Recodo del Danubio
+- d16: Excursión del viernes 16 Opciones: Eger / Pécs / Tokaj / Recodo del Danubio / Día libre en Budapest
+- hotel: Hotel en Budapest Opciones: InterContinental Budapest / Radisson Blu Béke / Courtyard by Marriott City Center / Mamaison VIBE Hotel Downtown
+- noches: Noches en Viena Opciones: Heuriger en Grinzing / Ópera o concierto / Noria del Prater / Cena de schnitzel / Café Sacher o Demel
+
+LUGARES (clave: nombre):
+stephansdom: Catedral de San Esteban · hofburg: Hofburg y Museo de Sisí · schonbrunn: Palacio de Schönbrunn · naschmarkt: Naschmarkt · belvedere: Belvedere Superior · hundertwasser: Casa Hundertwasser · prater: Noria del Prater · jmw: Museo Judío (Dorotheergasse) · oper: Ópera Estatal · grinzing: Grinzing (Heuriger) · figlmuller: Figlmüller · sacher: Café Sacher · hotelroyal: Hotel Royal · viecon: VIECON, sede del congreso · dohany: Sinagoga Dohány · rumbach: Sinagoga Rumbach · szimpla: Kazinczy utca y Szimpla Kert · basilica: Basílica de San Esteban · bastion: Bastión de los Pescadores · palace: Palacio Real de Buda · chain: Puente de las Cadenas · parliament: Parlamento · shoes: Zapatos en la orilla del Danubio · szechenyi: Termas Széchenyi · market: Mercado Central · legenda: Muelle 7 (crucero) · vienna: Viena · bratislava: Bratislava · gyor: Győr · pannonhalma: Pannonhalma · budapest: Budapest · szentendre: Szentendre · visegrad: Visegrád · esztergom: Esztergom · sopron: Sopron · eger: Eger · pecs: Pécs · tokaj: Tokaj · szekesfehervar: Székesfehérvár · vieair: Aeropuerto de Viena · tihany: Tihany · poelgeest: Landgoed Oud Poelgeest · keukenhof: Keukenhof · schiphol: Aeropuerto de Schiphol
+
+RESTAURANTES Y EXPLORAR POR CIUDAD:
+* Viena: Catedral de San Esteban, Hofburg y Museo de Sisí, Palacio de Schönbrunn, Belvedere, Ópera Estatal, Museo Judío (Dorotheergasse), Judenplatz: memorial y museo, Stadttempel, sinagoga principal, Museo de Historia del Arte (KHM), Albertina, Karlskirche, Peterskirche, Iglesia Votiva, Parlamento y Ayuntamiento, Cripta Imperial, Naschmarkt, Casa Hundertwasser, Prater y Noria, Museo Leopold, Museo Sigmund Freud. Comida: Clásico vienés (Figlmüller, Wollzeile 5; Plachutta Wollzeile, Wollzeile 38; Gasthaus Pöschl, Weihburggasse 17; Zum Schwarzen Kameel, Bognergasse 5) · Cafés vieneses (Café Central, Herrengasse 14; Demel, Kohlmarkt 14; Café Sacher, Philharmoniker Str. 4; Café Sperl, Gumpendorfer Str. 11) · Kosher (Alef Alef, Seitenstettengasse 2 [Kosher · carne]; Bahur Tov, Taborstraße 19 [Kosher · carne]; Mea Shearim, Schmelzgasse 3 [Kosher · carne]; Novellino, Zirkusgasse 15 [Kosher · lácteo]) · Israelí y mediterráneo (Neni am Naschmarkt, Naschmarkt 510 [No es kosher]; Florentin, Berggasse 8 [No es kosher]) Transporte: Pase de 7 días digital: 25.20 € por persona. Vale del miércoles 7 al martes 13.
+* Budapest: Parlamento, Sinagoga Dohány, Sinagoga Rumbach, Sinagoga Kazinczy, Basílica de San Esteban, Bastión de los Pescadores, Iglesia de Matías, Palacio de Buda y Galería Nacional, Puente de las Cadenas, Zapatos en la orilla del Danubio, Centro Memorial del Holocausto, Plaza de los Héroes, Termas Széchenyi, Ópera Estatal Húngara, Casa del Terror, Mercado Central, Ciudadela y colina Gellért, Isla Margarita, Szimpla Kert, Iglesia de la Cueva. Comida: Húngaro clásico (Kiosk, Március 15. tér 4; Menza, Liszt Ferenc tér 2; Gettó Gulyás, Wesselényi utca 18 [No es kosher]; Kéhli Vendéglő, Mókus utca 22) · Kosher (calle Kazinczy) (Carmel, Kazinczy utca 31 [Kosher glatt · carne]; Hanna, Kazinczy utca 29 [Kosher glatt · carne]; Tel Aviv Café, Kazinczy utca 28 [Kosher · lácteo]; Kosher MeatUp, Nagy Diófa utca 4 [Kosher · carne]) · Cafés y pastelerías (New York Café, Erzsébet krt. 9–11; Gerbeaud, Vörösmarty tér 7; Ruszwurm, Szentháromság utca 7) Transporte: Un pase de 24 horas para cada día en la ciudad (lunes 12 y martes 13): 2,750 Ft cada uno.
+* Sopron, Győr y Pannonhalma: Torre del Fuego (Tűztorony), Plaza mayor de Sopron (Fő tér), Sinagoga Vieja de Sopron, Iglesia de la Cabra (Kecske-templom), Sinagoga de Győr, Plaza Széchenyi de Győr, Basílica de Győr y Lágrimas de la Virgen, Abadía de Pannonhalma. Comida: Comida en el camino (Erhardt, Balfi út 10, Sopron; Cézár Pince, Hátsókapu 2, Sopron; Matróz, Dunakapu tér 3, Győr; Viator, Pannonhalma, junto a la abadía) Transporte: Día en coche. Para las autopistas necesitan viñeta electrónica en cada país; se compra en línea con la placa del coche.
+* Eger: Castillo de Eger, Plaza Dobó, Minarete de Eger, Basílica de Eger, Valle de la Bella Mujer (Szépasszony-völgy). Comida: Para comer (Macok Bisztró, Tinódi Sebestyén tér 3) Transporte: Desde Budapest, en coche por la M3.
+* Pécs: Plaza Széchenyi y la Mezquita de Gázi Kászim, Necrópolis paleocristiana, Catedral de Pécs, Sinagoga de Pécs, Barrio Zsolnay. Comida: Para comer (Az Elefántos, Jókai tér 6) Transporte: Desde Budapest, en coche por la M6.
+* Tokaj: Pueblo de Tokaj, Sinagoga de Tokaj, Sinagoga de Mád, Disznókő, Degenfeld. Transporte: Desde Budapest, en coche por la M3. Es el día más largo: salgan temprano.
+* Recodo del Danubio: Szentendre, Ciudadela de Visegrád, Basílica de Esztergom. Comida: Para comer (Renaissance, Fő utca 11, Visegrád; Prímás Pince, Szent István tér 4, Esztergom) Transporte: En coche por la orilla del Danubio.
+* Székesfehérvár y Tihany: Centro de Székesfehérvár, Abadía de Tihany, Paseo de los Pescadores (Pisky sétány), Lago Interior (Belső-tó). Comida: Para comer (Ferenc Pince, Cser-hegy 9, Tihany; Rege Cukrászda, Kossuth Lajos utca 22, Tihany) Transporte: Día en coche.
+* Bratislava: Castillo de Bratislava, Catedral de San Martín, Memorial Chatam Sofer, Museo de la Cultura Judía, Plaza mayor y Čumil, Puerta de San Miguel, Iglesia Azul. Comida: Para comer (Modrá hviezda, Beblavého 14; Slovak Pub, Obchodná 62; UFO, Most SNP) Transporte: El casco antiguo se recorre a pie. Del hotel al aeropuerto de Viena son unos 50 minutos en coche.
+* Keukenhof y Leiden: Keukenhof, Campos de tulipanes de Lisse, Centro de Leiden, Molino De Valk. Comida: Para comer (Annie's, Hoogstraat 1a, Leiden) Transporte: Keukenhof pide boleto con hora de entrada: cómprenlo antes en línea.
+
+INFO ÚTIL:
+- Pendiente de confirmar: Código de reserva de KLM de Theo y For. Programa del congreso del sábado 10 y domingo 11. Hotel en Budapest del 11 al 16. Renta de coche en Schiphol la noche del 18. Entrega del coche en el aeropuerto de Viena el 18.
+- Coche: Viñetas digitales: Austria (asfinag.at), Eslovaquia (eznamka.sk) y Hungría (ematrica.nemzetiutdij.hu). Permiso Internacional de Conducir y permiso para cruzar fronteras. En Budapest: garaje del hotel; la calle se paga con la app Parkl.
+- Sinagogas y Shabbat: Dohány, Rumbach y el Museo Judío de Viena cierran en sábado. Hombros y rodillas cubiertos; a los hombres les prestan kipá. Kosher en Budapest: Carmel, Hanna, Kosher Deli y Tel Aviv Café.
+- Dinero y emergencias: Austria y Eslovaquia: euro. Hungría: forinto. Emergencias en la UE: 112.
+
+PRESUPUESTO POR PERSONA (rango en euros):
+- Transporte público: Viena: pase de 7 días · Budapest: 2 pases de 24 h · 40–40 €
+- Coche (tu parte de 4): Renta 8 días + cargo por fronteras + viñetas + gasolina · 113–170 €
+- Garaje en Budapest (tu parte): 5 noches × 21–25 € · 26–31 €
+- Hotel en Budapest (tu parte): Habitación doble compartida · 150–200 € × 5 noches · 375–500 €
+
+CIUDADES PARA CLIMA (clave): vie Viena, sop Sopron, gyr Győr, bud Budapest, bal Balaton, bts Bratislava, ams Ámsterdam, eger Eger, pecs Pécs, tokaj Tokaj, recodo Szentendre, mex Ciudad de México
