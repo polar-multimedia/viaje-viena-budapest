@@ -63,7 +63,9 @@ const WX = {
  vie:{name:"Viena",lat:48.2082,lon:16.3738,avg:[15,6]}, bud:{name:"Budapest",lat:47.4979,lon:19.0402,avg:[17,7]},
  ams:{name:"Ámsterdam",lat:52.3676,lon:4.9041,avg:[13,4]}, bts:{name:"Bratislava",lat:48.1486,lon:17.1077,avg:[16,6]},
  bal:{name:"Balaton",lat:46.914,lon:17.889,avg:[16,6]}, gyr:{name:"Győr",lat:47.6875,lon:17.6504,avg:[16,6]},
- mex:{name:"Ciudad de México",lat:19.4326,lon:-99.1332,avg:[27,12]}
+ mex:{name:"Ciudad de México",lat:19.4326,lon:-99.1332,avg:[27,12]},
+ eger:{name:"Eger",lat:47.9025,lon:20.3772,avg:[17,5]}, pecs:{name:"Pécs",lat:46.0727,lon:18.2323,avg:[18,7]}, tokaj:{name:"Tokaj",lat:48.1226,lon:21.4111,avg:[17,5]},
+ recodo:{name:"Szentendre",lat:47.6694,lon:19.0753,avg:[17,6]}, sop:{name:"Sopron",lat:47.6817,lon:16.5845,avg:[15,6]}
 };
 const DAYWX = {6:"mex",7:"vie",8:"vie",9:"vie",10:"vie",11:"gyr",12:"bud",13:"bud",14:"bud",15:"bud",16:"bud",17:"bal",18:"bts",19:"ams"};
 

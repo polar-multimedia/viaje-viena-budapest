@@ -189,7 +189,7 @@ function closeAr(){ try{ speechSynthesis.cancel(); }catch(e){} if(arStream){ arS
 /* ---------- hoja inferior ---------- */
 function sheet(html){ $("#layer").innerHTML='<div class="sheet-bg" id="sbg"><div class="sheet" role="dialog" aria-modal="true"><button type="button" class="x" id="sx" aria-label="Cerrar">×</button>'+html+'</div></div>';
   $("#sx").addEventListener("click",closeSheet); $("#sbg").addEventListener("click",e=>{ if(e.target.id==="sbg") closeSheet(); }); }
-function closeSheet(){ $("#layer").innerHTML=""; }
+function closeSheet(){ try{ trStop(); }catch(e){} $("#layer").innerHTML=""; }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(document.querySelector(".ar")) closeAr(); else closeSheet(); } });
 
 /* ---------- mapas (Leaflet + calles reales) ---------- */
@@ -204,9 +204,9 @@ function drawMe(m){ if(!m||!pos) return; const k=m._leaflet_id; if(meMarker[k]) 
 function dayPts(d){ const st=dayStops(d).filter(s=>s.p); const seq=[]; st.forEach(s=>{ if(seq[seq.length-1]!==s.p) seq.push(s.p); }); if(d.route&&!d.poll) return d.route; if(d.poll){ const r=OPTROUTES[dayChoice(d)]; if(r) return r; } return seq; }
 
 
-/* ---------- widget de clima: todos los lugares del viaje ---------- */
-const WXCITIES=["vie","gyr","bud","bal","bts","ams"];
-let wxSel=null;
+/* ---------- widget de clima: los lugares de ese día ---------- */
+const WXDAY={6:["mex"],7:["ams","vie"],8:["vie"],9:["vie"],10:["vie"],11:["vie","sop","gyr","bud"],12:["bud"],13:["bud"],17:["bud","bal","bts"],18:["bts","vie","ams"],19:["ams"]};
+function wxPlaces(d){ if(d.poll){ const c=dayChoice(d); return WX[c]?["bud",c]:["bud"]; } return WXDAY[d.d]||[DAYWX[d.d]]; }
 function wxIcon(c,size){ const z=size||26, k=c===0?"sun":c<=2?"part":c===3||c<=48?"cloud":c<=67||(c>=80&&c<=82)?"rain":c<=77||(c>=85&&c<=86)?"snow":"storm";
   const sun='<circle cx="12" cy="12" r="4.2" fill="#ffd27a"/><g stroke="#ffd27a" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g>';
   const cl='<path d="M7.5 18.5h9a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.4 1.6A3.3 3.3 0 0 0 7.5 18.5z" fill="#dfe6f5"/>';
@@ -215,16 +215,17 @@ function wxIcon(c,size){ const z=size||26, k=c===0?"sun":c<=2?"part":c===3||c<=4
     snow:cl+'<g fill="#fff"><circle cx="9" cy="21.5" r="1"/><circle cx="13" cy="22" r="1"/><circle cx="17" cy="21.5" r="1"/></g>',
     storm:cl+'<path d="M12.5 18l-2 3.5h2.4l-1.4 3" stroke="#ffd27a" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'}[k];
   return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 24 25" aria-hidden="true">'+g+'</svg>'; }
-function wxWidget(d){ if(!wxSel||!WXCITIES.includes(wxSel)) wxSel=WXCITIES.includes(DAYWX[d.d])?DAYWX[d.d]:"vie";
-  return '<div class="tile w2 wxw" id="wxWidget"><div class="lab">Clima en los lugares del viaje</div><div class="seg" style="margin:8px -15px 10px;padding:0 15px">'+WXCITIES.map(k=>'<button type="button" class="chip" data-wx="'+k+'" aria-pressed="'+(wxSel===k)+'">'+esc(WX[k].name)+'</button>').join("")+'</div><div id="wxBody"><div class="sub">Cargando pronóstico…</div></div></div>'; }
-async function fillWxWidget(){ const el=$("#wxBody"); if(!el) return; const k=wxSel, w=WX[k], j=await liveWx(k); if(!el.isConnected||k!==wxSel) return;
-  if(!j||!j.daily){ el.innerHTML='<div class="sub">Sin conexión. En abril, '+esc(w.name)+' ronda '+w.avg[0]+'° de día y '+w.avg[1]+'° de noche.</div>'; return; }
-  const D=j.daily, trip=D.time.some(t=>t>="2027-04-06"&&t<="2027-04-19");
-  const days=D.time.map((t,i)=>{ const dt=new Date(t+"T12:00:00"), inTrip=t>="2027-04-06"&&t<="2027-04-19";
-    return '<div class="wxd'+(inTrip?' trip':'')+'"><span>'+(i===0?'Hoy':dt.toLocaleDateString("es-MX",{weekday:"short"}).replace(".",""))+'</span><small>'+dt.getDate()+'</small>'+wxIcon(D.weather_code[i])+'<b>'+Math.round(D.temperature_2m_max[i])+'°</b><em>'+Math.round(D.temperature_2m_min[i])+'°</em>'+(D.precipitation_probability_max&&D.precipitation_probability_max[i]!=null?'<i>'+D.precipitation_probability_max[i]+'%</i>':'')+'</div>'; }).join("");
-  el.innerHTML='<div class="wxnow">'+wxIcon(j.current.weather_code,54)+'<div><div class="big">'+Math.round(j.current.temperature_2m)+'°</div><div class="sub"><span class="live">Ahora en '+esc(w.name)+'</span> · '+WXCODE(j.current.weather_code)+'</div></div><div class="wxavg"><small>Abril típico</small><b>'+w.avg[0]+'° / '+w.avg[1]+'°</b></div></div>'+
-    '<div class="wxdays">'+days+'</div><p class="sub" style="margin:8px 0 0">'+(trip?'Los días marcados son los del viaje.':'Pronóstico de los próximos 16 días. Desde el 21 de marzo ya aparecen los días del viaje.')+' Datos de Open-Meteo.</p>'; }
-function bindWxWidget(root){ root.querySelectorAll("[data-wx]").forEach(b=>b.addEventListener("click",()=>{ wxSel=b.dataset.wx; root.querySelectorAll("[data-wx]").forEach(x=>x.setAttribute("aria-pressed",x===b)); $("#wxBody").innerHTML='<div class="sub">Cargando pronóstico…</div>'; fillWxWidget(); })); fillWxWidget(); }
+function wxWidget(d){ const pl=wxPlaces(d);
+  return '<details class="tile w2 wxw fold" id="wxWidget"><summary><span class="lab">Clima</span><span class="fsum">'+esc(pl.map(k=>WX[k].name).join(" · "))+'</span></summary><div id="wxBody" class="wxplaces">'+pl.map(k=>'<div class="wxp" data-wxk="'+k+'"><div class="sub">'+esc(WX[k].name)+'…</div></div>').join("")+'</div><p class="sub" style="margin:8px 0 0" id="wxNote"></p></details>'; }
+async function fillWxWidget(d){ const box=$("#wxBody"); if(!box) return; const date=tripDate(d.d); let any=false;
+  await Promise.all(wxPlaces(d).map(async k=>{ const w=WX[k], j=await liveWx(k), el=box.querySelector('[data-wxk="'+k+'"]'); if(!el||!el.isConnected) return;
+    const i=j&&j.daily?j.daily.time.indexOf(date):-1, D=j&&j.daily;
+    if(i>=0){ any=true; const c=D.weather_code[i], pr=D.precipitation_probability_max?D.precipitation_probability_max[i]:null;
+      el.innerHTML=wxIcon(c,44)+'<div class="wxpn"><b>'+esc(w.name)+'</b><span>'+WXCODE(c)+(pr!=null?' · lluvia '+pr+'%':'')+'</span></div><div class="wxpt"><b>'+Math.round(D.temperature_2m_max[i])+'°</b><em>'+Math.round(D.temperature_2m_min[i])+'°</em></div>'; }
+    else { el.innerHTML='<div class="wxpi">'+(j&&j.current?wxIcon(j.current.weather_code,44):wxIcon(2,44))+'</div><div class="wxpn"><b>'+esc(w.name)+'</b><span>Abril típico'+(j&&j.current?' · <span class="live">hoy '+Math.round(j.current.temperature_2m)+'°</span>':'')+'</span></div><div class="wxpt"><b>'+w.avg[0]+'°</b><em>'+w.avg[1]+'°</em></div>'; } }));
+  const fs=document.querySelector('#wxWidget .fsum'), first=box.querySelector('.wxpt b'); if(fs&&first) fs.textContent=wxPlaces(d).map(k=>WX[k].name).join(' · ')+' · '+first.textContent;
+  const n=$("#wxNote"); if(n&&n.isConnected) n.textContent=any?'Pronóstico de Open-Meteo para ese día.':'El pronóstico de ese día aparece 16 días antes; mientras, el clima típico de abril.'; }
+function bindWxWidget(root,d){ fillWxWidget(d); }
 
 /* ---------- PLAN ---------- */
 function renderPlan(){
@@ -233,27 +234,29 @@ function renderPlan(){
   let h='<div class="days" role="group" aria-label="Días">'+DAYS.map(x=>'<button type="button" class="dp" data-d="'+x.d+'" aria-pressed="'+(x.d===curDay)+'"><span>'+x.w+'</span><b>'+x.d+'</b><div class="fl">'+(x.flags||[]).map(c=>flag(c,12,8)).join("")+'</div></button>').join("")+'</div>';
   h+='<div class="grid">';
   h+='<div class="tile w2 hero"><div class="meta">'+(d.flags||[]).map(c=>flag(c,22,15)).join("")+'<span class="ctag" style="background:'+cityHex+'">'+esc(d.cityName)+'</span><span>'+d.w+' '+d.d+' de abril</span></div><h1>'+esc(d.title)+'</h1></div>';
-  h+='<div class="tile" id="wxTile"><div class="lab">Clima</div><div class="sub">Cargando…</div></div>';
-  h+='<div class="tile">'+countdown()+'</div>';
   h+=wxWidget(d);
+  h+='<div class="tile w2">'+countdown()+'</div>';
   h+=breelTile(d);
   if(d.poll){ const l=leading(d.poll), ch=dayChoice(d), lab=(POLLS.find(p=>p.id===d.poll).options.find(o=>o[0]===ch)||[])[1];
     h+='<div class="tile w2"><div class="lab">Excursión a elegir</div><div class="mid">'+(l?'Va ganando: '+esc(l.label):'Propuesta: '+esc(lab))+'</div><div class="sub">'+(l?l.n+' voto'+(l.n>1?'s':''):'Todavía nadie vota')+'</div><div class="row"><a class="chip pri" href="#votar">Votar</a></div></div>'; }
-  h+='<div class="tile w2"><div class="lab" style="display:flex;justify-content:space-between"><span>Mapa del día</span>'+(dc!=null?'<span>≈ '+fmtE(dc)+' por persona</span>':'')+'</div><div class="mini" id="miniMap"></div><div class="row" id="dayLinks"></div></div>';
+  { const np=dayPts(d).filter(id=>P[id]).length; h+='<details class="tile w2 fold" id="mapFold"><summary><span class="lab">Mapa del día</span><span class="fsum">'+np+' parada'+(np===1?'':'s')+(dc!=null?' · ≈ '+fmtE(dc)+' por persona':'')+'</span></summary><div class="mini" id="miniMap"></div><div class="row" id="dayLinks"></div></details>'; }
   h+='<div class="tile w2"><div class="who" role="group" aria-label="Ver el plan de"><span class="lab" style="margin-right:4px">Plan de</span>'+ALLK.map(k=>'<button type="button" class="wb" data-k="'+k+'" aria-pressed="'+S.has(k)+'" style="'+avBg(k)+'" aria-label="'+TRAVELERS[k].name+'" title="'+TRAVELERS[k].name+'">'+TRAVELERS[k].name[0]+'</button>').join("")+'<button type="button" class="wb all" data-k="*" aria-pressed="'+(S.size===4)+'">Todos</button></div></div>';
   h+=stops.length?stops.map(s=>stopTile(s,d)).join(""):'<div class="tile w2"><div class="sub">Nada para esta selección este día.</div></div>';
   h+='<div class="tile w2" data-live="steps">'+stepsTile()+'</div>';
   h+='<div class="tile" id="fxTile"><div class="lab">Tipo de cambio</div><div class="sub">Cargando…</div></div>';
   h+='<div class="tile"><div class="lab">En vivo</div><div class="row" style="flex-direction:column;align-items:stretch">'+liveLinks(d)+'</div></div>';
   h+='</div>';
-  const el=$("#s-plan"); el.innerHTML=h; brBind(el); bindWxWidget(el);
+  const el=$("#s-plan"); el.innerHTML=h; brBind(el); bindWxWidget(el,d);
   el.querySelectorAll(".dp").forEach(b=>b.addEventListener("click",()=>{ curDay=+b.dataset.d; renderPlan(); }));
   el.querySelectorAll(".wb").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.k; let S2=new Set(selSet()); if(k==="*") S2=S2.size===4&&me?new Set([me]):new Set(ALLK); else if(S2.has(k)){ if(S2.size>1) S2.delete(k); } else S2.add(k); sel=S2; renderPlan(); }));
   el.querySelectorAll("[data-stamp]").forEach(b=>b.addEventListener("click",e=>{ e.preventDefault(); stampSheet(b.dataset.stamp); }));
   bindActs(el);
   const pill=el.querySelector('.dp[aria-pressed="true"]'); if(pill) pill.scrollIntoView({block:"nearest",inline:"center"});
-  fillWx($("#wxTile"),d); fillFx($("#fxTile"));
-  // mapa del día
+  fillFx($("#fxTile"));
+  const mf=$("#mapFold"); mf.addEventListener("toggle",()=>{ if(mf.open&&!map.mini) dayMap(d); });
+  if(map.mini){ map.mini.remove(); map.mini=null; }
+}
+function dayMap(d){
   const ids=dayPts(d), pts=ids.map(placeLL).filter(Boolean);
   const links=$("#dayLinks"); if(pts.length){ const mode=d.city==="reg"?"driving":"walking"; links.innerHTML='<a class="chip pri" target="_blank" rel="noopener" href="'+gmDir(pts,mode)+'">'+(mode==="driving"?"Ruta con tráfico en vivo":"Ruta a pie en Google Maps")+'</a>'; } else links.innerHTML='<span class="sub">Día de vuelo: consulta el estado en la pestaña Viaje.</span>';
   if(map.mini){ map.mini.remove(); map.mini=null; }
@@ -467,6 +470,75 @@ function brLoop(){ const b=brOpenNow(); const k=brMine().map(brState).join(); if
       const id=brId(b); if(!brNotified[id]&&!demo){ brNotified[id]=1; ls.set("brnot",brNotified); if(navigator.vibrate) navigator.vibrate([200,100,200]); try{ if("Notification" in window&&Notification.permission==="granted") new Notification("¡Es hora del B-Reel!",{body:(b.shot||b.hint)+" · tienen 15 minutos"}); }catch(e){} }
   } else if(bn) bn.remove(); }
 setInterval(brLoop,1000);
+
+
+/* ---------- traductor: frases, conversación con voz y fotos de letreros ---------- */
+const TR=window.TRAD; let trLang=null, trTab="conv", trRec=null, trTimer=null, trLog=[], trSpeakOn=true, trLive=false, trWorker=null;
+const trDayLangs=()=>TR.day[curDay]||["de"];
+function trVoiceFor(code){ return code==="es"?"es-MX":TR.langs[code].voice; }
+function trSpeak(text,lang,done){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=lang; const v=speechSynthesis.getVoices().find(v=>v.lang.replace("_","-").toLowerCase()===lang.toLowerCase())||speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase())); if(v) u.voice=v; u.rate=.95; if(done) u.onend=done; speechSynthesis.speak(u); }catch(e){ if(done) done(); } }
+async function trApi(q,from,to){ try{ const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(q.slice(0,480))+"&langpair="+from+"|"+to); const j=await r.json(); return j&&j.responseData&&j.responseData.translatedText||null; }catch(e){ return null; } }
+function trBig(text,lang){ $("#layer").insertAdjacentHTML("beforeend",'<div class="trbig" id="trBig" role="dialog" aria-modal="true"><p lang="'+lang+'">'+esc(text)+'</p><div class="row"><button type="button" class="chip pri" id="trBigHear">Escuchar</button><button type="button" class="chip" id="trBigX">Cerrar</button></div></div>');
+  $("#trBigHear").addEventListener("click",()=>trSpeak(text,trVoiceFor(lang))); $("#trBigX").addEventListener("click",()=>$("#trBig").remove()); }
+function trStop(){ if(trRec){ try{ trRec.onend=null; trRec.stop(); }catch(e){} trRec=null; } trLive=false; }
+function openTrad(){ trStop(); const dl=trDayLangs(); if(!trLang||!TR.langs[trLang]) trLang=dl[0]; const L1=TR.langs[trLang];
+  const order=[...dl,"en",...Object.keys(TR.langs).filter(k=>!dl.includes(k)&&k!=="en")].filter((k,i,a)=>a.indexOf(k)===i);
+  sheet('<div class="lab">Traductor · '+DAYS.find(x=>x.d===curDay).w+' '+curDay+' de abril</div><h2>Español ⇄ '+L1.name+'</h2>'+
+   '<div class="seg" style="margin:4px -4px 8px">'+order.map(k=>{ const l=TR.langs[k]; return '<button type="button" class="chip" data-tl="'+k+'" aria-pressed="'+(k===trLang)+'">'+flag(l.flag,16,11)+l.name+(dl.includes(k)?' <small class="hoy">hoy</small>':'')+'</button>'; }).join("")+'</div>'+
+   '<div class="trtabs" role="tablist">'+[["conv","Conversación"],["foto","Foto de letrero"],["frases","Frases"]].map(([k,l])=>'<button type="button" role="tab" class="chip" data-tt="'+k+'" aria-pressed="'+(trTab===k)+'">'+l+'</button>').join("")+'</div><div id="trPane"></div>');
+  document.querySelectorAll("[data-tl]").forEach(b=>b.addEventListener("click",()=>{ trLang=b.dataset.tl; trLog=[]; openTrad(); }));
+  document.querySelectorAll("[data-tt]").forEach(b=>b.addEventListener("click",()=>{ trStop(); trTab=b.dataset.tt; openTrad(); }));
+  $("#sx").addEventListener("click",trStop);
+  ({conv:trConv,foto:trFoto,frases:trFrases})[trTab](L1);
+}
+/* Conversación: escucha, escribe en pantalla, traduce y lo dice en voz alta */
+function trConv(L1){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition, pane=$("#trPane");
+  pane.innerHTML='<div class="trlog" id="trLog" aria-live="polite">'+(trLog.length?'':'<p class="sub">Toca el botón de quien va a hablar. Lo que escuche aparece escrito, traducido, y se dice en voz alta en el otro idioma.</p>')+'</div>'+
+   '<div class="trnow" id="trNow"></div>'+
+   (SR?'<div class="trtalk"><button type="button" class="chip pri" data-talk="es">Yo hablo<small>Español</small></button><button type="button" class="chip pri" data-talk="'+trLang+'">Ellos hablan<small>'+L1.name+'</small></button></div>'+
+   '<div class="row"><label class="trsw"><input type="checkbox" id="trSpk" '+(trSpeakOn?'checked':'')+'> Decir la traducción en voz alta</label></div>'+
+   '<div class="row"><button type="button" class="chip" id="trLiveBtn">Subtítulos en vivo de lo que oigo</button><button type="button" class="chip" id="trClear">Borrar</button></div>'
+   :'<p class="sub">Este navegador no deja usar el micrófono para dictar. En iPhone usa Safari; en Android, Chrome.</p>')+
+   '<div class="trbox"><textarea id="trIn" rows="2" placeholder="O escribe aquí en español…"></textarea></div>';
+  const logEl=$("#trLog"), now=$("#trNow");
+  const draw=()=>{ if(!trLog.length) return; logEl.innerHTML=trLog.map((m,i)=>'<div class="msg2 '+(m.from==="es"?"tme":"tthem")+'"><small>'+(m.from==="es"?"Tú":"Ellos")+'</small><p>'+esc(m.text)+'</p><p class="tr" lang="'+m.to+'">'+esc(m.tr||"…")+'</p>'+(m.tr?'<button type="button" class="mini-b" data-say="'+i+'">Repetir</button>'+(m.from==="es"?'<button type="button" class="mini-b" data-big="'+i+'">En grande</button>':''):'')+'</div>').join(""); logEl.scrollTop=logEl.scrollHeight;
+    logEl.querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>{ const m=trLog[+b.dataset.say]; trSpeak(m.tr,trVoiceFor(m.to)); }));
+    logEl.querySelectorAll("[data-big]").forEach(b=>b.addEventListener("click",()=>{ const m=trLog[+b.dataset.big]; trBig(m.tr,m.to); })); };
+  const add=async(text,from)=>{ const to=from==="es"?trLang:"es", m={text,from,to,tr:null}; trLog.push(m); draw(); m.tr=await trApi(text,from,to)||"(sin conexión para traducir)"; draw(); if(trSpeakOn&&!trLive) trSpeak(m.tr,trVoiceFor(to)); };
+  draw();
+  const inp=$("#trIn"); inp.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); const q=inp.value.trim(); if(q){ inp.value=""; add(q,"es"); } } });
+  if(!SR) return;
+  $("#trSpk").addEventListener("change",e=>{ trSpeakOn=e.target.checked; });
+  $("#trClear").addEventListener("click",()=>{ trLog=[]; logEl.innerHTML=""; });
+  const listen=(lang,btn,continuous)=>{ trStop(); speechSynthesis.cancel(); const r=new SR(); trRec=r; r.lang=trVoiceFor(lang); r.interimResults=true; r.continuous=!!continuous;
+    if(btn) btn.classList.add("on"); now.textContent="Escuchando…";
+    r.onresult=e=>{ let fin="", tmp=""; for(let i=e.resultIndex;i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) fin+=t; else tmp+=t; } now.textContent=tmp||""; if(fin.trim()) add(fin.trim(),lang); };
+    r.onerror=ev=>{ now.textContent=ev.error==="not-allowed"?"Permite el micrófono para usar la conversación.":""; };
+    r.onend=()=>{ if(btn) btn.classList.remove("on"); if(trLive&&trRec===r){ try{ r.start(); }catch(e){} return; } trRec=null; now.textContent=""; };
+    try{ r.start(); }catch(e){} };
+  document.querySelectorAll("[data-talk]").forEach(b=>b.addEventListener("click",()=>{ if(b.classList.contains("on")){ trStop(); return; } listen(b.dataset.talk,b,false); }));
+  $("#trLiveBtn").addEventListener("click",e=>{ const b=e.currentTarget; if(trLive){ trStop(); b.textContent="Subtítulos en vivo de lo que oigo"; b.classList.remove("pri"); now.textContent=""; return; } listen(trLang,null,true); trLive=true; b.textContent="Detener subtítulos"; b.classList.add("pri"); });
+}
+/* Foto de un letrero: lee el texto (OCR en el teléfono) y lo traduce */
+function trLoadOcr(){ return window.Tesseract?Promise.resolve():new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); }); }
+function trFoto(L1){ const pane=$("#trPane");
+  pane.innerHTML='<p class="sub">Toma una foto de un letrero, un menú o un aviso en '+L1.name.toLowerCase()+'. La app lee el texto y lo traduce al español.</p><div class="row"><label class="chip pri">Tomar foto<input type="file" accept="image/*" capture="environment" id="trCam" hidden></label><label class="chip">Elegir de la galería<input type="file" accept="image/*" id="trGal" hidden></label></div><div id="trFotoOut"></div>';
+  const go=async f=>{ if(!f) return; const out=$("#trFotoOut"), url=URL.createObjectURL(f);
+    out.innerHTML='<img src="'+url+'" alt="Foto del letrero" class="trimg"><p class="sub" id="trOcrMsg">Leyendo el texto…</p>';
+    try{ await trLoadOcr(); const w=await Tesseract.createWorker(TR.ocr[trLang],1,{logger:m=>{ const el=$("#trOcrMsg"); if(el&&m.status==="recognizing text") el.textContent="Leyendo el texto… "+Math.round(m.progress*100)+"%"; }});
+      const {data}=await w.recognize(f); await w.terminate(); const txt=(data.text||"").replace(/\s+\n/g,"\n").trim(); if(!out.isConnected) return;
+      if(!txt){ $("#trOcrMsg").textContent="No se alcanzó a leer texto. Acércate más o toma la foto de frente."; return; }
+      $("#trOcrMsg").outerHTML='<div class="trout"><small class="sub">Dice ('+L1.name.toLowerCase()+'):</small><p lang="'+trLang+'" style="white-space:pre-wrap;margin:4px 0 10px">'+esc(txt)+'</p><small class="sub">En español:</small><p class="trres" id="trFotoEs">Traduciendo…</p><div class="row"><button type="button" class="chip" id="trFotoHear">Escuchar en español</button></div></div>';
+      const es=await trApi(txt.replace(/\n+/g,". "),trLang,"es"); const el=$("#trFotoEs"); if(el){ el.textContent=es||"Sin conexión para traducir."; $("#trFotoHear").addEventListener("click",()=>trSpeak(el.textContent,"es-MX")); }
+    }catch(e){ const m=$("#trOcrMsg"); if(m) m.textContent="No se pudo leer la foto. Revisa la conexión e intenta de nuevo."; } };
+  $("#trCam").addEventListener("change",e=>go(e.target.files[0])); $("#trGal").addEventListener("change",e=>go(e.target.files[0]));
+}
+/* Frases listas: sin internet, con inglés de respaldo */
+function trFrases(L1){ const pane=$("#trPane");
+  pane.innerHTML='<p class="sub">Funcionan sin internet. Tócalas para oírlas y mostrarlas en grande.</p><div class="trph">'+TR.phrases.map(([es,t],i)=>'<button type="button" class="trp" data-ph="'+i+'"><b>'+esc(es)+'</b><span lang="'+trLang+'">'+esc(t[trLang])+'</span>'+(trLang!=="en"?'<em lang="en">'+esc(t.en)+'</em>':'')+'</button>').join("")+'</div><p class="sub">Emergencias en toda Europa: 112.</p>';
+  pane.querySelectorAll("[data-ph]").forEach(b=>b.addEventListener("click",()=>{ const t=TR.phrases[+b.dataset.ph][1][trLang]; trSpeak(t,L1.voice); trBig(t,trLang); }));
+}
+(function(){ const b=document.createElement("button"); b.type="button"; b.className="trfab"; b.setAttribute("aria-label","Traductor"); b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h10M8 3v2M5 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8"/><path d="M13 21l4-10 4 10M14.5 17.5h5"/></svg><span>Traducir</span>'; b.addEventListener("click",openTrad); document.body.appendChild(b); })();
 
 /* ---------- arranque ---------- */
 try{ speechSynthesis.getVoices(); }catch(e){}
