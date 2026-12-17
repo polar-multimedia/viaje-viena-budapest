@@ -16,9 +16,14 @@ const gmSearch = (lat,lon,q)=>"https://www.google.com/maps/search/?api=1&query="
 const gmDir = (pts,mode)=>{ const e=encodeURIComponent; if(pts.length<2) return gmSearch(pts[0][0],pts[0][1]); return "https://www.google.com/maps/dir/?api=1&travelmode="+mode+"&origin="+e(pts[0].join(","))+"&destination="+e(pts[pts.length-1].join(","))+(pts.length>2?"&waypoints="+e(pts.slice(1,-1).slice(0,9).map(p=>p.join(",")).join("|")):""); };
 function toast(t){ const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
 const FLAGS={at:["Austria",["#C8102E","#FFFFFF","#C8102E"]],hu:["Hungría",["#CE2939","#FFFFFF","#477050"]],sk:["Eslovaquia",["#FFFFFF","#0B4EA2","#EE1C25"]],nl:["Países Bajos",["#AE1C28","#FFFFFF","#21468B"]],mx:["México",["#006847","#FFFFFF","#CE1126"],1]};
-function flag(c,w,h){ const F=FLAGS[c]; if(!F) return ""; const [a,b,d]=F[1], v=F[2];
-  const r=v?'<rect width="1" height="3" fill="'+a+'"/><rect x="1" width="1" height="3" fill="'+b+'"/><rect x="2" width="1" height="3" fill="'+d+'"/>':'<rect width="3" height="1" fill="'+a+'"/><rect y="1" width="3" height="1" fill="'+b+'"/><rect y="2" width="3" height="1" fill="'+d+'"/>';
-  return '<svg class="flag" viewBox="0 0 3 3" preserveAspectRatio="none" width="'+w+'" height="'+h+'" role="img" aria-label="'+F[0]+'">'+r+'</svg>'; }
+function flag(c,w,h){ const F=FLAGS[c]; if(!F&&c!=="gb") return ""; let r, name=F?F[0]:"Reino Unido";
+  if(c==="gb"){ r='<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6.6"/><path d="M15 0v20M0 10h30" stroke="#C8102E" stroke-width="4"/>'; }
+  else { const [a,b,d]=F[1], v=F[2];
+    r=v?'<rect width="10" height="20" fill="'+a+'"/><rect x="10" width="10" height="20" fill="'+b+'"/><rect x="20" width="10" height="20" fill="'+d+'"/>':'<rect width="30" height="6.67" fill="'+a+'"/><rect y="6.67" width="30" height="6.67" fill="'+b+'"/><rect y="13.33" width="30" height="6.67" fill="'+d+'"/>';
+    if(c==="mx") r+='<ellipse cx="15" cy="10" rx="2.6" ry="2.9" fill="#8a5a2b"/><path d="M11.8 11.6q3.2 3 6.4 0" fill="none" stroke="#3f7d3a" stroke-width="1.1"/>';
+    if(c==="sk") r+='<path d="M5 5h8v6.2c0 3-2 4.6-4 5.3c-2-.7-4-2.3-4-5.3z" fill="#EE1C25" stroke="#fff" stroke-width=".9"/><path d="M9 6.6v8M7.2 8.6h3.6M6.6 10.8h4.8" stroke="#fff" stroke-width="1"/><path d="M5.6 13.4q1.7-1.9 3.4-.4q1.7-1.5 3.4.4q-1.2 2.3-3.4 2.9q-2.2-.6-3.4-2.9z" fill="#0B4EA2"/>'; }
+  const id="fg"+c+w;
+  return '<svg class="flag" viewBox="0 0 30 20" width="'+w+'" height="'+h+'" role="img" aria-label="'+name+'"><defs><clipPath id="'+id+'"><rect width="30" height="20" rx="3.5"/></clipPath><linearGradient id="'+id+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs><g clip-path="url(#'+id+')">'+r+'<rect width="30" height="20" fill="url(#'+id+'g)"/></g><rect x=".5" y=".5" width="29" height="19" rx="3.2" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1"/></svg>'; }
 const PHOTO={theo:"img/av/theo.webp",fortuna:"img/av/fortuna.webp",salo:"img/av/salo.webp",arel:"img/av/arel.webp"};
 const avBg=k=>PHOTO[k]?'background:'+TRAVELERS[k].color+' url('+PHOTO[k]+') center/cover;color:transparent':'background:'+TRAVELERS[k].color;
 function avatar(k,size){ const t=TRAVELERS[k]; return '<span class="av" style="'+avBg(k)+';'+(size?'width:'+size+'px;height:'+size+'px':'')+'">'+t.name[0]+'</span>'; }
@@ -250,9 +255,9 @@ function bindWxWidget(root,d){ fillWxWidget(d); }
 function renderPlan(){
   const d=DAYS.find(x=>x.d===curDay); setBg(dayBg(d));
   const S=selSet(), stops=dayStops(d), dc=dayCost(d), cityHex=CITYHEX[d.city];
-  let h='<div class="days" role="group" aria-label="Días">'+DAYS.map(x=>'<button type="button" class="dp" data-d="'+x.d+'" aria-pressed="'+(x.d===curDay)+'"><span>'+x.w+'</span><b>'+x.d+'</b><div class="fl">'+(x.flags||[]).map(c=>flag(c,12,8)).join("")+'</div></button>').join("")+'</div>';
+  let h='<div class="days" role="group" aria-label="Días">'+DAYS.map(x=>'<button type="button" class="dp" data-d="'+x.d+'" aria-pressed="'+(x.d===curDay)+'"><span>'+x.w+'</span><b>'+x.d+'</b><div class="fl">'+(x.flags||[]).map(c=>flag(c,21,14)).join("")+'</div></button>').join("")+'</div>';
   h+='<div class="grid">';
-  h+='<div class="tile w2 hero"><div class="meta">'+(d.flags||[]).map(c=>flag(c,22,15)).join("")+'<span class="ctag" style="background:'+cityHex+'">'+esc(d.cityName)+'</span><span>'+d.w+' '+d.d+' de abril</span></div><h1>'+esc(d.title)+'</h1></div>';
+  h+='<div class="tile w2 hero"><div class="meta">'+(d.flags||[]).map(c=>flag(c,33,22)).join("")+'<span class="ctag" style="background:'+cityHex+'">'+esc(d.cityName)+'</span><span>'+d.w+' '+d.d+' de abril</span></div><h1>'+esc(d.title)+'</h1></div>';
   h+=wxWidget(d);
   h+='<div class="tile w2">'+countdown()+'</div>';
   h+=breelTile(d);
@@ -346,7 +351,7 @@ function renderEx(){
   const E=EX[exCity]; setBg(E.bg||dayBg(d));
   const all=exAll(exCity), rt=E.routes.find(r=>r.id===exRoute);
   const shown=all.filter(o=>exFilter==="all"||o.cat===exFilter), cats=Object.keys(EXCAT).filter(k=>all.some(o=>o.cat===k));
-  let h='<div class="days" role="group" aria-label="Días">'+DAYS.map(x=>'<button type="button" class="dp" data-d="'+x.d+'" aria-pressed="'+(x.d===curDay)+'"><span>'+x.w+'</span><b>'+x.d+'</b><div class="fl">'+(x.flags||[]).map(c=>flag(c,12,8)).join("")+'</div></button>').join("")+'</div>';
+  let h='<div class="days" role="group" aria-label="Días">'+DAYS.map(x=>'<button type="button" class="dp" data-d="'+x.d+'" aria-pressed="'+(x.d===curDay)+'"><span>'+x.w+'</span><b>'+x.d+'</b><div class="fl">'+(x.flags||[]).map(c=>flag(c,21,14)).join("")+'</div></button>').join("")+'</div>';
   h+='<h2 class="sec">Explorar · '+esc(E.name)+'</h2><p class="sub" style="margin:-6px 0 12px">'+d.w+' '+d.d+' de abril · '+esc(d.title)+(d.poll?' · según la excursión que va ganando':'')+'</p>';
   h+='<div class="grid"><div class="tile w2"><div class="lab">Cómo moverse</div><p style="margin:6px 0">'+esc(E.transit.rec)+'</p><table class="tbl">'+E.transit.rows.map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join("")+'</table>'+((E.transit.buy||E.transit.live)?'<div class="row">'+(E.transit.buy?'<a class="chip pri" target="_blank" rel="noopener" href="'+E.transit.buy[0]+'">'+E.transit.buy[1]+'</a>':'')+(E.transit.live?'<a class="chip" target="_blank" rel="noopener" href="'+E.transit.live[0]+'"><span class="live">'+E.transit.live[1]+'</span></a>':'')+'</div>':'')+'</div>';
   if(E.guru){ const G=E.guru;
@@ -503,7 +508,7 @@ function trStop(){ try{ elStop(); }catch(e){} if(trRec){ try{ trRec.onend=null; 
 function openTrad(){ trStop(); const dl=trDayLangs(); if(!trLang||!TR.langs[trLang]) trLang=dl[0]; const L1=TR.langs[trLang];
   const order=[...dl,"en",...Object.keys(TR.langs).filter(k=>!dl.includes(k)&&k!=="en")].filter((k,i,a)=>a.indexOf(k)===i);
   sheet('<div class="lab">Traductor · '+DAYS.find(x=>x.d===curDay).w+' '+curDay+' de abril</div><h2>Español ⇄ '+L1.name+'</h2>'+
-   '<div class="seg" style="margin:4px -4px 8px">'+order.map(k=>{ const l=TR.langs[k]; return '<button type="button" class="chip" data-tl="'+k+'" aria-pressed="'+(k===trLang)+'">'+flag(l.flag,16,11)+l.name+(dl.includes(k)?' <small class="hoy">hoy</small>':'')+'</button>'; }).join("")+'</div>'+
+   '<div class="seg" style="margin:4px -4px 8px">'+order.map(k=>{ const l=TR.langs[k]; return '<button type="button" class="chip" data-tl="'+k+'" aria-pressed="'+(k===trLang)+'">'+flag(l.flag,21,14)+l.name+(dl.includes(k)?' <small class="hoy">hoy</small>':'')+'</button>'; }).join("")+'</div>'+
    '<div class="trtabs" role="tablist">'+[["conv","Conversación"],["foto","Foto de letrero"],["frases","Frases"]].map(([k,l])=>'<button type="button" role="tab" class="chip" data-tt="'+k+'" aria-pressed="'+(trTab===k)+'">'+l+'</button>').join("")+'</div><div id="trPane"></div>');
   document.querySelectorAll("[data-tl]").forEach(b=>b.addEventListener("click",()=>{ trLang=b.dataset.tl; trLog=[]; openTrad(); }));
   document.querySelectorAll("[data-tt]").forEach(b=>b.addEventListener("click",()=>{ trStop(); trTab=b.dataset.tt; openTrad(); }));

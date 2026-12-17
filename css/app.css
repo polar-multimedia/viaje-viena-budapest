@@ -443,3 +443,58 @@ nav.bar .in{grid-template-columns:repeat(3,1fr) 66px repeat(3,1fr)}
 .mzfab{display:none!important}
 nav.bar a{font-size:10px}
 .mzc .mzwig,.mzc .mzbowwrap{display:none!important}
+
+/* Mozart holograma 3D (WebGL) */
+.mzc canvas.mzgl{inset:-35%;width:170%;height:170%;pointer-events:none}
+.mzc{animation:mzfloat2 5.5s ease-in-out infinite}
+@keyframes mzfloat2{0%,100%{transform:translateY(5px)}50%{transform:translateY(-9px)}}
+.mzholo .mzbase{animation:mzbase 5.5s ease-in-out infinite}
+@keyframes mzbase{0%,100%{transform:translateX(-50%) scaleX(1.08);opacity:1}50%{transform:translateX(-50%) scaleX(.86);opacity:.7}}
+.mzholo .mzscan{display:none}
+
+/* ===== Rediseño para celular (dic 2026): tipografía, banderas, encabezado, menú y áreas de toque ===== */
+:root{--f-ui:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;--muted:#d3d8df;--dim:#aab2bc;--nav:78px}
+body{font-size:16px;font-weight:500;line-height:1.5;letter-spacing:-.003em}
+b,strong{font-weight:800}
+.lab{font-size:12px;font-weight:800;letter-spacing:.1em;color:#dfe3ea}
+.sub{font-size:13.5px;font-weight:500}
+.big{font-weight:800}
+details.fold>summary .fsum{font-size:13.5px;font-weight:600}
+h2.sec{font-size:26px}
+.hero h1{font-size:clamp(27px,7.4vw,34px)}
+.hero .meta{font-size:13.5px;font-weight:600;gap:7px}
+.ctag{font-size:12px;font-weight:800;padding:4px 11px}
+/* banderas */
+.flag{display:block;flex:none;border-radius:0;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.dp .fl{height:14px;gap:3px;margin-top:6px}
+/* encabezado compacto en una línea */
+.top{gap:12px;padding:4px 2px 10px}
+.brand{flex:1;min-width:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{font-size:12.5px;font-weight:600;white-space:nowrap}
+.me{flex:none;white-space:nowrap;min-height:44px;padding:4px 14px 4px 5px;font-weight:700;font-size:14px}
+.me .av{flex:none}
+/* tira de días */
+.dp{width:60px;padding:8px 0 9px;border-radius:18px}
+.dp b{font-size:21px;font-weight:800}
+.dp span{font-size:11.5px;font-weight:800}
+/* áreas de toque de 44 px */
+.chip{min-height:44px;padding:9px 15px;font-size:14px;font-weight:700}
+.wb{width:42px;height:42px}
+.wb.all{font-size:13.5px;font-weight:700;padding:0 14px}
+details.fold>summary{min-height:44px}
+.stop summary{min-height:56px}
+.fxq{font-size:12.5px;padding:10px 6px}.fxq b{font-size:14px}
+/* menú inferior */
+nav.bar .in{height:72px}
+nav.bar a{font-size:11px;font-weight:700;gap:4px;letter-spacing:0}
+nav.bar svg{width:24px;height:24px}
+.mznav span{font-size:11px;font-weight:800;bottom:-18px}
+/* traductor: botón redondo discreto que no tapa el contenido */
+.trfab{right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 98px);width:52px;height:52px;padding:0;justify-content:center;border-radius:50%}
+.trfab span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.trfab svg{width:24px;height:24px}
+.app{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 40px)}
+nav.bar{padding-left:8px;padding-right:8px}
+nav.bar .in{padding:6px 4px;gap:1px;grid-template-columns:repeat(3,minmax(0,1fr)) 64px repeat(3,minmax(0,1fr))}
+nav.bar a{font-size:10.5px;overflow:visible}
+.brand{font-size:clamp(15px,4.5vw,18px)}
