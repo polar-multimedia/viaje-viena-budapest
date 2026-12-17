@@ -189,7 +189,7 @@ const POLLS = [
 
 /* Explorar: [n, nombre, cat, lat, lon, por qué, transporte, web] */
 const EX = {
- vie:{name:"Viena", items:[
+ vie:{name:"Viena", bg:"d08", guru:["https://www.guruwalk.com/es/viena","https://www.guruwalk.com/es/walks/38614-free-tour-por-el-centro-de-viena","Centro de Viena en español · 2 h · San Esteban, Hofburg, Graben"], items:[
    [1,"Catedral de San Esteban","cri",48.2085,16.3731,"Techo de tejas de colores y torre sur de 136 m.","U1 · U3 Stephansplatz","https://www.stephanskirche.at"],
    [2,"Hofburg y Museo de Sisí","mon",48.2066,16.3654,"Departamentos imperiales y museo de la emperatriz.","U3 Herrengasse","https://www.sisimuseum-hofburg.at"],
    [3,"Palacio de Schönbrunn","mon",48.1849,16.3122,"Residencia de verano imperial, jardines y la Gloriette.","U4 Schönbrunn","https://www.schoenbrunn.at"],
@@ -221,7 +221,7 @@ const EX = {
    {id:"v3",name:"El Ring y los museos",start:["Ópera Estatal",48.2031,16.3692],stops:[5,9,19,14,13],tip:"Pueden volver por el Ring en los tranvías 1 o 2."}],
   transit:{rec:"Pase de 7 días digital: 25.20 € por persona. Vale del miércoles 7 al martes 13.", rows:[["7 días","25.20 € digital"],["24 horas","9.70 € digital"],["Viaje sencillo","3.00 € digital"]], live:["https://www.wienerlinien.at/","Wiener Linien en vivo"], buy:["https://shop.wienerlinien.at","Comprar en línea"]}
  },
- bud:{name:"Budapest", items:[
+ bud:{name:"Budapest", bg:"libre", guru:["https://www.guruwalk.com/es/budapest","https://www.guruwalk.com/es/budapest","Free tours en español por Buda y Pest"], items:[
    [1,"Parlamento","mon",47.5070,19.0457,"El edificio más grande de Hungría; guarda la Santa Corona.","M2 Kossuth Lajos tér","https://www.parlament.hu"],
    [2,"Sinagoga Dohány","jud",47.4957,19.0608,"La más grande de Europa, con Árbol de la Vida.","M2 Astoria","https://www.jegy.hu/program/felnott-belepojegy-61785"],
    [3,"Sinagoga Rumbach","jud",47.4980,19.0590,"Obra de Otto Wagner, restaurada en 2021.","Deák Ferenc tér",""],
@@ -252,6 +252,90 @@ const EX = {
    {id:"b3",name:"El Castillo de Buda",start:["Puente de las Cadenas",47.4988,19.0443],stops:[9,8,7,6],tip:"Tomen el funicular o el bus 16 desde Clark Ádám tér."},
    {id:"b4",name:"Andrássy y las termas",start:["Ópera Estatal Húngara",47.5027,19.0584],stops:[14,15,12,13],tip:"Regresen en el metro M1."}],
   transit:{rec:"Un pase de 24 horas para cada día en la ciudad (lunes 12 y martes 13): 2,750 Ft cada uno.", rows:[["24 horas","2,750 Ft"],["72 horas","5,750 Ft"],["Boleto de 30 min","600 Ft"]], live:["https://futar.bkk.hu/","BKK Futár en vivo"], buy:["https://bkk.hu/en/tickets-and-passes/prices/travelcards/","Precios BKK"]}
+ }
+ ,camino:{name:"Sopron, Győr y Pannonhalma", bg:"d11", items:[
+   [1,"Torre del Fuego (Tűztorony)","mon",47.6862,16.5905,"Símbolo de Sopron; desde arriba se ve todo el casco antiguo.","A pie desde la plaza mayor","https://www.tuztorony.hu"],
+   [2,"Plaza mayor de Sopron (Fő tér)","mon",47.6857,16.5906,"Columna de la Trinidad, la Iglesia de la Cabra y casas barrocas.","Centro histórico",""],
+   [3,"Sinagoga Vieja de Sopron","jud",47.6866,16.5918,"Sinagoga medieval del siglo XIV, de las más antiguas de Europa central.","Új utca 22, a 2 min de la plaza",""],
+   [4,"Iglesia de la Cabra (Kecske-templom)","cri",47.6852,16.5901,"Gótica, donde se coronaron reyes húngaros.","Fő tér",""],
+   [5,"Sinagoga de Győr","jud",47.6907,17.6408,"Sinagoga de 1870 con cúpula octagonal; hoy sala de conciertos.","Kossuth Lajos utca 5",""],
+   [6,"Plaza Széchenyi de Győr","mon",47.6871,17.6355,"Plaza barroca con balcones de esquina, típicos de Győr.","Centro histórico",""],
+   [7,"Basílica de Győr y Lágrimas de la Virgen","cri",47.6893,17.6338,"En la colina del Obispo; guarda la Virgen irlandesa que lloró sangre.","Káptalandomb",""],
+   [8,"Abadía de Pannonhalma","cri",47.5531,17.7560,"Monasterio benedictino de 996, Patrimonio de la Humanidad, con biblioteca espectacular.","15 min en coche desde la autopista M1","https://www.bences.hu"]],
+  food:[
+   ["Comida en el camino",[["Erhardt","Balfi út 10, Sopron",47.6837,16.5946,"Restaurante y cava de vinos de Sopron.",""],["Cézár Pince","Hátsókapu 2, Sopron",47.6866,16.5887,"Cava medieval para probar el kékfrankos local.",""],["Matróz","Dunakapu tér 3, Győr",47.6905,17.6347,"Pescados de río junto al Danubio.",""],["Viator","Pannonhalma, junto a la abadía",47.5542,17.7550,"Restaurante y vinos de los monjes.",""]]]],
+  routes:[
+   {id:"c1",name:"Sopron a pie",start:["Fő tér",47.6857,16.5906],stops:[2,1,4,3],tip:"Todo cabe en una hora; suban a la torre al final."},
+   {id:"c2",name:"Győr a pie",start:["Plaza Széchenyi",47.6871,17.6355],stops:[6,7,5],tip:"De la plaza a la sinagoga son unos 15 minutos."}],
+  transit:{rec:"Día en coche. Para las autopistas necesitan viñeta electrónica en cada país; se compra en línea con la placa del coche.", rows:[["Viena → Sopron","≈ 1 h"],["Sopron → Győr","≈ 1 h 15 min"],["Győr → Budapest","≈ 1 h 30 min"]], buy:["https://ematrica.nemzetiutdij.hu","Viñeta de Hungría"]}
+ }
+ ,eger:{name:"Eger", bg:"eger", items:[
+   [1,"Castillo de Eger","mon",47.9044,20.3779,"Donde en 1552 los húngaros resistieron el sitio otomano.","Subida a pie desde Dobó tér","https://www.egrivar.hu"],
+   [2,"Plaza Dobó","mon",47.9026,20.3766,"El corazón barroco de la ciudad, bajo el castillo.","Centro",""],
+   [3,"Minarete de Eger","mon",47.9050,20.3747,"El minarete otomano más al norte de Europa; se puede subir.","Knézich Károly utca",""],
+   [4,"Basílica de Eger","cri",47.8992,20.3746,"La segunda iglesia más grande de Hungría.","Pyrker János tér",""],
+   [5,"Valle de la Bella Mujer (Szépasszony-völgy)","food",47.8943,20.3611,"Decenas de cavas excavadas en la roca para probar el Bikavér.","20 min a pie del centro","" ]],
+  food:[["Para comer",[["Macok Bisztró","Tinódi Sebestyén tér 3",47.9041,20.3766,"Cocina húngara moderna bajo el castillo.",""]]]],
+  routes:[{id:"e1",name:"Eger en un día",start:["Dobó tér",47.9026,20.3766],stops:[2,1,3,4,5],tip:"Dejen el valle de las cavas para la tarde."}],
+  transit:{rec:"Desde Budapest, en coche por la M3.", rows:[["Budapest → Eger","≈ 1 h 50 min"]]}
+ }
+ ,pecs:{name:"Pécs", bg:"pecs", items:[
+   [1,"Plaza Széchenyi y la Mezquita de Gázi Kászim","cri",46.0763,18.2282,"Mezquita otomana convertida en iglesia: dos culturas en un edificio.","Centro",""],
+   [2,"Necrópolis paleocristiana","cri",46.0773,18.2275,"Cámaras funerarias romanas pintadas, Patrimonio de la Humanidad.","Junto a la catedral","https://www.pecsorokseg.hu"],
+   [3,"Catedral de Pécs","cri",46.0779,18.2265,"Catedral de cuatro torres.","Dóm tér",""],
+   [4,"Sinagoga de Pécs","jud",46.0739,18.2299,"Sinagoga de 1869, todavía en uso.","Kossuth tér",""],
+   [5,"Barrio Zsolnay","mon",46.0757,18.2465,"La antigua fábrica de cerámica Zsolnay, hoy centro cultural.","10 min en coche","https://www.zsolnaynegyed.hu"]],
+  food:[["Para comer",[["Az Elefántos","Jókai tér 6",46.0752,18.2259,"Cocina italiana en una plaza muy animada.",""]]]],
+  routes:[{id:"p1",name:"Pécs a pie",start:["Széchenyi tér",46.0763,18.2282],stops:[1,3,2,4],tip:"Dejen el barrio Zsolnay al final, en coche."}],
+  transit:{rec:"Desde Budapest, en coche por la M6.", rows:[["Budapest → Pécs","≈ 2 h 30 min"]]}
+ }
+ ,tokaj:{name:"Tokaj", bg:"tokaj", items:[
+   [1,"Pueblo de Tokaj","mon",48.1226,21.4111,"Pueblo vinícola donde el Bodrog se junta con el Tisza.","Centro",""],
+   [2,"Sinagoga de Tokaj","jud",48.1238,21.4108,"Sinagoga restaurada, hoy centro cultural.","Serház utca",""],
+   [3,"Sinagoga de Mád","jud",48.1928,21.2804,"Sinagoga barroca, una de las mejor restauradas de Hungría.","20 min en coche",""],
+   [4,"Disznókő","food",48.1358,21.2911,"Bodega con viñedos y restaurante.","Mezőzombor","https://www.disznoko.hu"],
+   [5,"Degenfeld","food",48.1284,21.3485,"Castillo-bodega con restaurante en Tarcal.","Tarcal","https://www.degenfeld.hu"]],
+  food:[],
+  routes:[],
+  transit:{rec:"Desde Budapest, en coche por la M3. Es el día más largo: salgan temprano.", rows:[["Budapest → Tokaj","≈ 2 h 45 min"]]}
+ }
+ ,recodo:{name:"Recodo del Danubio", bg:"recodo", items:[
+   [1,"Szentendre","mon",47.6694,19.0753,"Pueblo de artistas con calles empedradas y galerías.","40 min de Budapest",""],
+   [2,"Ciudadela de Visegrád","mon",47.7942,18.9800,"La mejor vista del recodo del río.","Subida en coche",""],
+   [3,"Basílica de Esztergom","cri",47.7983,18.7354,"La iglesia más grande de Hungría; se sube a la cúpula.","Junto al río","https://www.bazilika-esztergom.hu"]],
+  food:[["Para comer",[["Renaissance","Fő utca 11, Visegrád",47.7853,18.9711,"Restaurante con ambiente medieval.",""],["Prímás Pince","Szent István tér 4, Esztergom",47.7975,18.7362,"Bajo la basílica, en bóvedas de piedra.",""]]]],
+  routes:[],
+  transit:{rec:"En coche por la orilla del Danubio.", rows:[["Budapest → Szentendre","≈ 40 min"],["Szentendre → Visegrád","≈ 30 min"],["Visegrád → Esztergom","≈ 30 min"]]}
+ }
+ ,tihany:{name:"Székesfehérvár y Tihany", bg:"d17", items:[
+   [1,"Centro de Székesfehérvár","mon",47.1907,18.4103,"La antigua ciudad de coronaciones de Hungría.","Salida de la M7",""],
+   [2,"Abadía de Tihany","cri",46.9137,17.8893,"Abadía benedictina de 1055 con vista al lago Balaton.","Arriba del pueblo","https://www.tihany.osb.hu"],
+   [3,"Paseo de los Pescadores (Pisky sétány)","mon",46.9150,17.8901,"Mirador junto a la abadía, sobre el lago.","A pie desde la abadía",""],
+   [4,"Lago Interior (Belső-tó)","mon",46.9089,17.8792,"Laguna volcánica rodeada de lavanda.","10 min a pie",""]],
+  food:[["Para comer",[["Ferenc Pince","Cser-hegy 9, Tihany",46.8992,17.8769,"Bodega y restaurante con vista al lago.",""],["Rege Cukrászda","Kossuth Lajos utca 22, Tihany",46.9139,17.8899,"Pastelería con terraza panorámica.",""]]]],
+  routes:[{id:"t1",name:"Tihany a pie",start:["Abadía",46.9137,17.8893],stops:[2,3,4],tip:"Las vistas al Balaton son mejores en la tarde."}],
+  transit:{rec:"Día en coche.", rows:[["Budapest → Székesfehérvár","≈ 1 h"],["Székesfehérvár → Tihany","≈ 1 h"],["Tihany → Bratislava","≈ 2 h 45 min"]], buy:["https://eznamka.sk","Viñeta de Eslovaquia"]}
+ }
+ ,bratislava:{name:"Bratislava", bg:"d18", guru:["https://www.guruwalk.com/es/bratislava","https://www.guruwalk.com/es/walks/36998-free-tour-espanol-casco-antiguo-bratislava","En español · 2 h 30 min · Čumil, Puerta de San Miguel e Iglesia Azul"], items:[
+   [1,"Castillo de Bratislava","mon",48.1424,17.1000,"El castillo blanco de cuatro torres sobre el Danubio.","Subida a pie desde el casco antiguo","https://www.bratislava-hrad.sk"],
+   [2,"Catedral de San Martín","cri",48.1418,17.1047,"Aquí se coronaron reyes de Hungría durante casi 300 años.","Casco antiguo",""],
+   [3,"Memorial Chatam Sofer","jud",48.1430,17.0958,"Tumba del gran rabino de Pressburg, lugar de peregrinación.","Bajo el castillo, junto al túnel",""],
+   [4,"Museo de la Cultura Judía","jud",48.1440,17.1032,"Historia de la comunidad judía de Bratislava.","Židovská 17","https://www.snm.sk"],
+   [5,"Plaza mayor y Čumil","mon",48.1437,17.1085,"El Ayuntamiento Viejo y la estatua del obrero que se asoma de la alcantarilla.","Casco antiguo",""],
+   [6,"Puerta de San Miguel","mon",48.1447,17.1066,"La única puerta medieval que queda en pie.","Casco antiguo",""],
+   [7,"Iglesia Azul","cri",48.1436,17.1163,"Iglesia modernista pintada de azul cielo.","10 min a pie del centro",""]],
+  food:[["Para comer",[["Modrá hviezda","Beblavého 14",48.1431,17.1015,"Cocina eslovaca en una casita bajo el castillo.",""],["Slovak Pub","Obchodná 62",48.1488,17.1078,"Bryndzové halušky y comida típica.",""],["UFO","Most SNP",48.1384,17.1047,"Restaurante en el puente, a 85 m sobre el Danubio.",""]]]],
+  routes:[{id:"br1",name:"Casco antiguo y castillo",start:["Hviezdoslavovo námestie",48.1414,17.1077],stops:[5,6,2,4,3,1],tip:"Terminen en el castillo para ver el atardecer sobre el río."}],
+  transit:{rec:"El casco antiguo se recorre a pie. Del hotel al aeropuerto de Viena son unos 50 minutos en coche.", rows:[["Bratislava → Aeropuerto de Viena","≈ 50 min"]], buy:["https://eznamka.sk","Viñeta de Eslovaquia"]}
+ }
+ ,holanda:{name:"Keukenhof y Leiden", bg:"d19", items:[
+   [1,"Keukenhof","mon",52.2697,4.5465,"Siete millones de bulbos en flor; abril es su mejor momento.","Bus 858 desde Schiphol","https://keukenhof.nl"],
+   [2,"Campos de tulipanes de Lisse","mon",52.2620,4.5560,"Los campos de colores alrededor del parque; se recorren en bici.","Junto a Keukenhof",""],
+   [3,"Centro de Leiden","mon",52.1601,4.4970,"Ciudad de canales a 10 minutos del hotel.","Desde Oegstgeest",""],
+   [4,"Molino De Valk","mon",52.1640,4.4878,"Molino-museo en el centro de Leiden.","Leiden centro","https://molendevalk.leiden.nl"]],
+  food:[["Para comer",[["Annie's","Hoogstraat 1a, Leiden",52.1590,4.4918,"Terraza sobre el canal.",""]]]],
+  routes:[],
+  transit:{rec:"Keukenhof pide boleto con hora de entrada: cómprenlo antes en línea.", rows:[["Hotel → Keukenhof","≈ 20 min en coche o taxi"],["Keukenhof → Schiphol","≈ 30 min"]], buy:["https://keukenhof.nl/en/tickets/","Boletos Keukenhof"]}
  }
 };
 const EXCAT = {jud:["Judío","#5b8def"], cri:["Cristiano","#f0844f"], mon:["Monumentos","#e0a83c"], food:["Restaurantes","#3fbf86"]};

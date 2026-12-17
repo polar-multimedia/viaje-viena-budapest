@@ -291,22 +291,26 @@ function renderMapa(){
 
 /* ---------- EXPLORAR ---------- */
 let exCity="vie", exFilter="all", exRoute=null;
+const EXDAY={6:"vie",7:"vie",8:"vie",9:"vie",10:"vie",11:"camino",12:"bud",13:"bud",17:"tihany",18:"bratislava",19:"holanda"};
+function exZone(d){ if(d.poll){ const c=dayChoice(d); return EX[c]?c:"bud"; } return EXDAY[d.d]||"vie"; }
 function exAll(c){ const E=EX[c]; const a=E.items.map(([n,name,cat,la,lo,why,near,web])=>({n:String(n),name,cat,la,lo,why,near,web}));
   let r=0; E.food.forEach(([type,list])=>list.forEach(([name,addr,la,lo,note,k])=>{ r++; a.push({n:"R"+r,name,cat:"food",type,addr,la,lo,why:note,k}); })); return a; }
 function renderEx(){
-  setBg(exCity==="vie"?"d08":"libre");
-  const E=EX[exCity], all=exAll(exCity), rt=E.routes.find(r=>r.id===exRoute);
-  const shown=all.filter(o=>exFilter==="all"||o.cat===exFilter);
-  let h='<h2 class="sec">Explorar</h2><div class="seg">'+[["vie","Viena"],["bud","Budapest"]].map(([k,l])=>'<button type="button" class="chip" data-c="'+k+'" aria-pressed="'+(exCity===k)+'">'+l+'</button>').join("")+'</div>';
-  h+='<div class="grid"><div class="tile w2"><div class="lab">Transporte en '+E.name+'</div><p style="margin:6px 0">'+esc(E.transit.rec)+'</p><table class="tbl">'+E.transit.rows.map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join("")+'</table><div class="row"><a class="chip pri" target="_blank" rel="noopener" href="'+E.transit.buy[0]+'">'+E.transit.buy[1]+'</a><a class="chip" target="_blank" rel="noopener" href="'+E.transit.live[0]+'"><span class="live">'+E.transit.live[1]+'</span></a></div></div>';
-  { const G={vie:["https://www.guruwalk.com/es/viena","https://www.guruwalk.com/es/walks/38614-free-tour-por-el-centro-de-viena","Centro de Viena en español · 2 h · San Esteban, Hofburg, Graben"],bud:["https://www.guruwalk.com/es/budapest","https://www.guruwalk.com/es/budapest","Free tours en español por Buda y Pest"]}[exCity];
-  h+='<div class="tile w2"><div class="lab">Free tours a pie · GuruWalk</div><p style="margin:6px 0">Reservas gratis y al final le das al guía lo que te parezca justo. '+G[2]+'. Ideal para el primer día en '+E.name+'.</p><div class="row"><a class="chip pri" target="_blank" rel="noopener" href="'+G[1]+'">Ver tour en español</a><a class="chip" target="_blank" rel="noopener" href="'+G[0]+'">Todos los tours en '+E.name+'</a></div></div>'; }
-  h+='<div class="tile w2"><div class="lab">Rutas a pie</div><div class="seg" style="margin:8px -15px 0;padding:0 15px"><button type="button" class="chip" data-r="" aria-pressed="'+(!rt)+'">Todos los lugares</button>'+E.routes.map(r=>'<button type="button" class="chip" data-r="'+r.id+'" aria-pressed="'+(exRoute===r.id)+'">'+esc(r.name)+'</button>').join("")+'</div><div class="mini" id="exMap" style="height:240px"></div><div id="exRouteInfo"></div></div>';
-  h+='<div class="tile w2"><div class="seg" style="margin:0 -15px;padding:0 15px"><button type="button" class="chip" data-f="all" aria-pressed="'+(exFilter==="all")+'">Todo</button>'+Object.entries(EXCAT).map(([k,[l,c]])=>'<button type="button" class="chip" data-f="'+k+'" aria-pressed="'+(exFilter===k)+'"><span class="dot" style="background:'+c+'"></span>'+l+'</button>').join("")+'</div></div>';
+  const d=DAYS.find(x=>x.d===curDay), z=exZone(d); if(z!==exCity){ exCity=z; exRoute=null; exFilter="all"; }
+  const E=EX[exCity]; setBg(E.bg||dayBg(d));
+  const all=exAll(exCity), rt=E.routes.find(r=>r.id===exRoute);
+  const shown=all.filter(o=>exFilter==="all"||o.cat===exFilter), cats=Object.keys(EXCAT).filter(k=>all.some(o=>o.cat===k));
+  let h='<div class="days" role="group" aria-label="Días">'+DAYS.map(x=>'<button type="button" class="dp" data-d="'+x.d+'" aria-pressed="'+(x.d===curDay)+'"><span>'+x.w+'</span><b>'+x.d+'</b><div class="fl">'+(x.flags||[]).map(c=>flag(c,12,8)).join("")+'</div></button>').join("")+'</div>';
+  h+='<h2 class="sec">Explorar · '+esc(E.name)+'</h2><p class="sub" style="margin:-6px 0 12px">'+d.w+' '+d.d+' de abril · '+esc(d.title)+(d.poll?' · según la excursión que va ganando':'')+'</p>';
+  h+='<div class="grid"><div class="tile w2"><div class="lab">Cómo moverse</div><p style="margin:6px 0">'+esc(E.transit.rec)+'</p><table class="tbl">'+E.transit.rows.map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join("")+'</table>'+((E.transit.buy||E.transit.live)?'<div class="row">'+(E.transit.buy?'<a class="chip pri" target="_blank" rel="noopener" href="'+E.transit.buy[0]+'">'+E.transit.buy[1]+'</a>':'')+(E.transit.live?'<a class="chip" target="_blank" rel="noopener" href="'+E.transit.live[0]+'"><span class="live">'+E.transit.live[1]+'</span></a>':'')+'</div>':'')+'</div>';
+  if(E.guru){ const G=E.guru;
+  h+='<div class="tile w2"><div class="lab">Free tours a pie · GuruWalk</div><p style="margin:6px 0">Reservas gratis y al final le das al guía lo que te parezca justo. '+G[2]+'.</p><div class="row"><a class="chip pri" target="_blank" rel="noopener" href="'+G[1]+'">Ver tour en español</a><a class="chip" target="_blank" rel="noopener" href="'+G[0]+'">Todos los tours en '+E.name+'</a></div></div>'; }
+  h+='<div class="tile w2"><div class="lab">'+(E.routes.length?'Rutas a pie':'Mapa')+'</div><div class="seg" style="margin:8px -15px 0;padding:0 15px'+(E.routes.length?'':';display:none')+'"><button type="button" class="chip" data-r="" aria-pressed="'+(!rt)+'">Todos los lugares</button>'+E.routes.map(r=>'<button type="button" class="chip" data-r="'+r.id+'" aria-pressed="'+(exRoute===r.id)+'">'+esc(r.name)+'</button>').join("")+'</div><div class="mini" id="exMap" style="height:240px"></div><div id="exRouteInfo"></div></div>';
+  h+='<div class="tile w2"><div class="seg" style="margin:0 -15px;padding:0 15px"><button type="button" class="chip" data-f="all" aria-pressed="'+(exFilter==="all")+'">Todo</button>'+cats.map(k=>[k,EXCAT[k]]).map(([k,[l,c]])=>'<button type="button" class="chip" data-f="'+k+'" aria-pressed="'+(exFilter===k)+'"><span class="dot" style="background:'+c+'"></span>'+l+'</button>').join("")+'</div></div>';
   h+=shown.map(o=>'<div class="tile w2"><div class="ex"><span class="n" style="background:'+EXCAT[o.cat][1]+'">'+o.n+'</span><div style="min-width:0"><h3>'+esc(o.name)+'</h3><span class="sub">'+(o.cat==="food"?esc(o.type)+' · '+esc(o.addr):esc(EXCAT[o.cat][0]))+(o.k?' · '+esc(o.k):'')+'</span><p>'+esc(o.why)+'</p>'+(o.near?'<div class="facts"><b>Transporte</b><span>'+esc(o.near)+'</span></div>':'')+'<div class="row"><a class="chip" target="_blank" rel="noopener" href="'+gmSearch(o.la,o.lo,o.name+(o.addr?', '+o.addr:'')+', '+E.name)+'">Google Maps</a>'+(o.web?'<a class="chip pri" target="_blank" rel="noopener" href="'+o.web+'">Sitio oficial</a>':'')+'</div></div></div></div>').join("");
   h+='</div>';
   const el=$("#s-explorar"); el.innerHTML=h;
-  el.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{ exCity=b.dataset.c; exRoute=null; exFilter="all"; renderEx(); }));
+  el.querySelectorAll(".dp").forEach(b=>b.addEventListener("click",()=>{ curDay=+b.dataset.d; renderEx(); }));
   el.querySelectorAll("[data-r]").forEach(b=>b.addEventListener("click",()=>{ exRoute=b.dataset.r||null; renderEx(); }));
   el.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{ exFilter=b.dataset.f; renderEx(); }));
   if(map.ex){ map.ex.remove(); map.ex=null; }
