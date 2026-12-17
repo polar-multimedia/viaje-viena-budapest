@@ -19,7 +19,7 @@ const FLAGS={at:["Austria",["#C8102E","#FFFFFF","#C8102E"]],hu:["Hungría",["#CE
 function flag(c,w,h){ const F=FLAGS[c]; if(!F) return ""; const [a,b,d]=F[1], v=F[2];
   const r=v?'<rect width="1" height="3" fill="'+a+'"/><rect x="1" width="1" height="3" fill="'+b+'"/><rect x="2" width="1" height="3" fill="'+d+'"/>':'<rect width="3" height="1" fill="'+a+'"/><rect y="1" width="3" height="1" fill="'+b+'"/><rect y="2" width="3" height="1" fill="'+d+'"/>';
   return '<svg class="flag" viewBox="0 0 3 3" preserveAspectRatio="none" width="'+w+'" height="'+h+'" role="img" aria-label="'+F[0]+'">'+r+'</svg>'; }
-const PHOTO={salo:"img/av/salo.webp",fortuna:"img/av/fortuna.webp"};
+const PHOTO={theo:"img/av/theo.webp",fortuna:"img/av/fortuna.webp",salo:"img/av/salo.webp",arel:"img/av/arel.webp"};
 const avBg=k=>PHOTO[k]?'background:'+TRAVELERS[k].color+' url('+PHOTO[k]+') center/cover;color:transparent':'background:'+TRAVELERS[k].color;
 function avatar(k,size){ const t=TRAVELERS[k]; return '<span class="av" style="'+avBg(k)+';'+(size?'width:'+size+'px;height:'+size+'px':'')+'">'+t.name[0]+'</span>'; }
 
