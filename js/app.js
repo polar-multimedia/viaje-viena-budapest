@@ -19,7 +19,9 @@ const FLAGS={at:["Austria",["#C8102E","#FFFFFF","#C8102E"]],hu:["Hungría",["#CE
 function flag(c,w,h){ const F=FLAGS[c]; if(!F) return ""; const [a,b,d]=F[1], v=F[2];
   const r=v?'<rect width="1" height="3" fill="'+a+'"/><rect x="1" width="1" height="3" fill="'+b+'"/><rect x="2" width="1" height="3" fill="'+d+'"/>':'<rect width="3" height="1" fill="'+a+'"/><rect y="1" width="3" height="1" fill="'+b+'"/><rect y="2" width="3" height="1" fill="'+d+'"/>';
   return '<svg class="flag" viewBox="0 0 3 3" preserveAspectRatio="none" width="'+w+'" height="'+h+'" role="img" aria-label="'+F[0]+'">'+r+'</svg>'; }
-function avatar(k,size){ const t=TRAVELERS[k]; return '<span class="av" style="background:'+t.color+';'+(size?'width:'+size+'px;height:'+size+'px':'')+'">'+t.name[0]+'</span>'; }
+const PHOTO={salo:"img/av/salo.webp",fortuna:"img/av/fortuna.webp"};
+const avBg=k=>PHOTO[k]?'background:'+TRAVELERS[k].color+' url('+PHOTO[k]+') center/cover;color:transparent':'background:'+TRAVELERS[k].color;
+function avatar(k,size){ const t=TRAVELERS[k]; return '<span class="av" style="'+avBg(k)+';'+(size?'width:'+size+'px;height:'+size+'px':'')+'">'+t.name[0]+'</span>'; }
 
 /* ---------- estado ---------- */
 let me = ls.get("me",null), curDay = (()=>{const t=new Date();return (t.getFullYear()===2027&&t.getMonth()===3&&t.getDate()>=6&&t.getDate()<=19)?t.getDate():7;})();
@@ -52,7 +54,7 @@ function pinScreen(k){
   draw();
 }
 function enter(k){ me=k; ls.set("me",k); $("#welcome").hidden=true; sel=null; header(); renderAll(); }
-function header(){ if(!me) return; const t=TRAVELERS[me]; $("#meAv").textContent=t.name[0]; $("#meAv").style.background=t.color; $("#meName").textContent=t.name; }
+function header(){ if(!me) return; const t=TRAVELERS[me]; $("#meAv").textContent=t.name[0]; $("#meAv").setAttribute("style",avBg(me)); $("#meName").textContent=t.name; }
 $("#meBtn").addEventListener("click",welcome);
 
 /* ---------- ruteo ---------- */
@@ -214,7 +216,7 @@ function renderPlan(){
   if(d.poll){ const l=leading(d.poll), ch=dayChoice(d), lab=(POLLS.find(p=>p.id===d.poll).options.find(o=>o[0]===ch)||[])[1];
     h+='<div class="tile w2"><div class="lab">Excursión a elegir</div><div class="mid">'+(l?'Va ganando: '+esc(l.label):'Propuesta: '+esc(lab))+'</div><div class="sub">'+(l?l.n+' voto'+(l.n>1?'s':''):'Todavía nadie vota')+'</div><div class="row"><a class="chip pri" href="#votar">Votar</a></div></div>'; }
   h+='<div class="tile w2"><div class="lab" style="display:flex;justify-content:space-between"><span>Mapa del día</span>'+(dc!=null?'<span>≈ '+fmtE(dc)+' por persona</span>':'')+'</div><div class="mini" id="miniMap"></div><div class="row" id="dayLinks"></div></div>';
-  h+='<div class="tile w2"><div class="who" role="group" aria-label="Ver el plan de"><span class="lab" style="margin-right:4px">Plan de</span>'+ALLK.map(k=>'<button type="button" class="wb" data-k="'+k+'" aria-pressed="'+S.has(k)+'" style="background:'+TRAVELERS[k].color+'" aria-label="'+TRAVELERS[k].name+'" title="'+TRAVELERS[k].name+'">'+TRAVELERS[k].name[0]+'</button>').join("")+'<button type="button" class="wb all" data-k="*" aria-pressed="'+(S.size===4)+'">Todos</button></div></div>';
+  h+='<div class="tile w2"><div class="who" role="group" aria-label="Ver el plan de"><span class="lab" style="margin-right:4px">Plan de</span>'+ALLK.map(k=>'<button type="button" class="wb" data-k="'+k+'" aria-pressed="'+S.has(k)+'" style="'+avBg(k)+'" aria-label="'+TRAVELERS[k].name+'" title="'+TRAVELERS[k].name+'">'+TRAVELERS[k].name[0]+'</button>').join("")+'<button type="button" class="wb all" data-k="*" aria-pressed="'+(S.size===4)+'">Todos</button></div></div>';
   h+=stops.length?stops.map(s=>stopTile(s,d)).join(""):'<div class="tile w2"><div class="sub">Nada para esta selección este día.</div></div>';
   h+='<div class="tile w2" data-live="steps">'+stepsTile()+'</div>';
   h+='<div class="tile" id="fxTile"><div class="lab">Tipo de cambio</div><div class="sub">Cargando…</div></div>';
