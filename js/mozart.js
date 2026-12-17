@@ -1,31 +1,98 @@
-/* Mozart: concierge de voz con figura holográfica y widgets */
-window.MOZART_SVG = (u)=>`
-<svg class="mz-fig" viewBox="0 0 300 360" aria-hidden="true">
- <defs>
-  <linearGradient id="mzHolo${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff6ff"/><stop offset="1" stop-color="#5fd6ff"/></linearGradient>
-  <linearGradient id="mzWig${u}" x1="0" x2="1"><stop offset="0" stop-color="#e9fbff"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#cdeefa"/></linearGradient>
-  <linearGradient id="mzRed${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset="1" stop-color="#b3132f"/></linearGradient>
-  <filter id="mzGlow${u}"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- </defs>
- <g class="mz-back"><!-- coleta con moño -->
-  <path d="M186 196 C 214 214, 222 240, 214 270" stroke="url(#mzWig${u})" stroke-width="15" fill="none" stroke-linecap="round" opacity=".95"/>
-  <g class="mz-bow"><path d="M204 214 l-22 -14 l2 26 z M204 214 l22 -14 l-2 26 z" fill="#1d2440" stroke="#8fe6ff" stroke-width="1.5"/><circle cx="204" cy="214" r="5.5" fill="#2a3358" stroke="#8fe6ff"/></g>
- </g>
- <g class="mz-body" filter="url(#mzGlow${u})">
-  <path d="M50 360 C 56 290, 96 262, 150 258 C 204 262, 244 290, 250 360 Z" fill="url(#mzRed${u})" opacity=".85" stroke="#ff9aa8" stroke-width="2"/>
-  <path d="M104 268 L150 312 L196 268" fill="none" stroke="#ffd27a" stroke-width="3" opacity=".9"/>
-  <path d="M128 262 C 138 290, 162 290, 172 262 C 178 288, 168 318, 150 330 C 132 318, 122 288, 128 262 Z" fill="#f4fbff" opacity=".95" stroke="#bff6ff"/>
-  <path d="M138 286 q12 8 24 0 M136 302 q14 9 28 0" stroke="#9fdff2" stroke-width="2" fill="none"/>
- </g>
- <g class="mz-head" filter="url(#mzGlow${u})">
-  <rect x="134" y="222" width="32" height="40" rx="12" fill="url(#mzHolo${u})" opacity=".55"/>
-  <ellipse cx="150" cy="172" rx="48" ry="60" fill="url(#mzHolo${u})" opacity=".8" stroke="#c8f7ff" stroke-width="2"/>
-  <path d="M94 160 C 86 92, 118 62, 150 60 C 184 60, 214 92, 206 160 C 200 132, 188 124, 150 122 C 112 124, 100 132, 94 160 Z" fill="url(#mzWig${u})" stroke="#ffffff" stroke-width="1.5"/>
-  <g fill="url(#mzWig${u})" stroke="#d8f6ff" stroke-width="1.5"><rect x="84" y="146" width="24" height="17" rx="8.5"/><rect x="84" y="165" width="24" height="17" rx="8.5"/><rect x="192" y="146" width="24" height="17" rx="8.5"/><rect x="192" y="165" width="24" height="17" rx="8.5"/><path d="M118 92 q32 -14 64 0" stroke="#d8f6ff" stroke-width="2" fill="none"/><path d="M112 104 q38 -14 76 0" stroke="#d8f6ff" stroke-width="2" fill="none"/></g>
-  <g class="mz-eyes" fill="#e9fdff"><ellipse cx="132" cy="168" rx="6" ry="4.2"/><ellipse cx="168" cy="168" rx="6" ry="4.2"/></g>
-  <path d="M124 156 q8 -6 16 0 M160 156 q8 -6 16 0" stroke="#e9fdff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-  <path d="M150 172 q-4 16 2 22" stroke="#bff6ff" stroke-width="2" fill="none"/>
-  <ellipse class="mz-mouth" cx="150" cy="208" rx="11" ry="2.4" fill="#ff8fa3"/>
-  <circle cx="122" cy="196" r="7" fill="#ff8fb3" opacity=".25"/><circle cx="178" cy="196" r="7" fill="#ff8fb3" opacity=".25"/>
- </g>
-</svg>`;
+/* Mozart conceptual: pentagrama de luz que gira, moño rojo de su coleta y notas que salen al hablar */
+window.MOZART_BOW = (u)=>`<svg class="mz-bowsvg" viewBox="0 0 120 70" aria-hidden="true"><defs><linearGradient id="mzR${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b7d"/><stop offset="1" stop-color="#b01030"/></linearGradient></defs>
+<path d="M60 35 C 40 8, 8 6, 6 22 C 4 40, 34 46, 60 35 Z" fill="url(#mzR${u})"/><path d="M60 35 C 80 8, 112 6, 114 22 C 116 40, 86 46, 60 35 Z" fill="url(#mzR${u})"/>
+<path d="M56 38 L40 68 L50 62 L54 70 Z M64 38 L80 68 L70 62 L66 70 Z" fill="#c8173a"/><ellipse cx="60" cy="35" rx="9" ry="8" fill="#e23250"/>
+<path d="M14 20 C 24 16, 40 20, 52 30 M106 20 C 96 16, 80 20, 68 30" stroke="#ffb3bf" stroke-width="2" fill="none" opacity=".7"/></svg>`;
+window.MOZART_HOLO = ()=>`<div class="mzc">
+  <div class="mzstaff">${[0,1,2,3,4].map(i=>`<i style="--k:${i}"></i>`).join("")}</div>
+  <div class="mzcore"></div>
+  <div class="mzbowwrap">${window.MOZART_BOW("h")}</div>
+  <div class="mznotes">${["♪","♫","♩","♬","♪","♫"].map((n,i)=>`<b style="--n:${i}">${n}</b>`).join("")}</div>
+  <div class="mzeq">${Array.from({length:9},(_,i)=>`<i style="--e:${i}"></i>`).join("")}</div>
+</div>`;
+/* Esfera Mozart: orbe perla que se deforma con la voz, pentagrama que la rodea y notas que salen */
+window.MOZART_HOLO = ()=>`<div class="mzc"><canvas class="mzorb" width="600" height="600"></canvas><div class="mzbowwrap">${window.MOZART_BOW("h")}</div></div>`;
+window.MZ_ORB = (function(){
+  let raf=null, notes=[], t0=performance.now(), smooth=0;
+  function start(cv,getVol,getState){ const x=cv.getContext("2d"), W=cv.width, H=cv.height, cx=W/2, cy=H/2+10, R=150;
+    const glyph=["♪","♫","♩","♬"];
+    function frame(now){ if(!cv.isConnected){ raf=null; return; } const t=(now-t0)/1000, st=getState(), v=Math.min(1,getVol()); smooth+= (v-smooth)*0.25;
+      const talk=st==="talk", amp=talk?6+smooth*46:3+Math.sin(t*1.3)*1.5;
+      x.clearRect(0,0,W,H);
+      // halo
+      const hg=x.createRadialGradient(cx,cy,R*.6,cx,cy,R*1.9); hg.addColorStop(0,"rgba(140,220,255,"+(0.18+smooth*.35)+")"); hg.addColorStop(1,"rgba(140,220,255,0)"); x.fillStyle=hg; x.fillRect(0,0,W,H);
+      // pentagrama trasero (mitad de atrás de las órbitas)
+      const tilt=0.32+Math.sin(t*.4)*.06, rot=t*.6;
+      function staff(front){ for(let k=0;k<5;k++){ const ry=(R+26+k*9)*tilt, rx=R+26+k*9; x.beginPath(); for(let a=0;a<=Math.PI*2+0.01;a+=0.05){ const s=Math.sin(a+rot); if(front?s<0:s>=0) { x.moveTo(cx+Math.cos(a+rot)*rx, cy+Math.sin(a+rot)*ry - (k-2)*4); continue; } x.lineTo(cx+Math.cos(a+rot)*rx, cy+Math.sin(a+rot)*ry -(k-2)*4); }
+        x.strokeStyle="rgba(190,240,255,"+(front?0.75:0.25)+")"; x.lineWidth=front?2:1.4; x.stroke(); } }
+      staff(false);
+      // esfera deformada
+      x.beginPath(); for(let a=0;a<=Math.PI*2+0.01;a+=0.04){ const d=Math.sin(a*3+t*4)*amp*.45+Math.sin(a*5-t*6.3)*amp*.3+Math.sin(a*2+t*2.1)*amp*.25; const r=R+d; const px=cx+Math.cos(a)*r, py=cy+Math.sin(a)*r; a===0?x.moveTo(px,py):x.lineTo(px,py); } x.closePath();
+      const g=x.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R*1.05); g.addColorStop(0,"#ffffff"); g.addColorStop(.45,"#e9f4ff"); g.addColorStop(.8,"#9fc9ff"); g.addColorStop(1,"#5c7fd6");
+      x.save(); x.shadowColor="rgba(150,220,255,.9)"; x.shadowBlur=30+smooth*40; x.fillStyle=g; x.globalAlpha=.92; x.fill(); x.restore();
+      // brillo iridiscente interior (como la referencia)
+      x.save(); x.clip(); x.globalCompositeOperation="screen"; const bandY=cy+Math.sin(t*1.7)*18; const ig=x.createLinearGradient(cx-R,0,cx+R,0); ig.addColorStop(0,"rgba(90,140,255,0)"); ig.addColorStop(.3,"rgba(110,160,255,.8)"); ig.addColorStop(.5,"rgba(200,140,255,.85)"); ig.addColorStop(.7,"rgba(255,180,140,.85)"); ig.addColorStop(1,"rgba(255,255,255,0)");
+      x.strokeStyle=ig; x.lineWidth=10+smooth*26; x.lineCap="round"; x.beginPath(); for(let i=0;i<=40;i++){ const px=cx-R+i*(2*R/40), py=bandY+Math.sin(i*.35+t*3)*(10+smooth*30); i?x.lineTo(px,py):x.moveTo(px,py);} x.filter="blur(6px)"; x.stroke(); x.filter="none";
+      // rizos de peluca: dos espirales blancas sutiles a los lados
+      x.globalCompositeOperation="source-over"; x.strokeStyle="rgba(255,255,255,.55)"; x.lineWidth=3; [-1,1].forEach(sd=>{ x.beginPath(); for(let a=0;a<Math.PI*4;a+=0.15){ const rr=4+a*3.2; const px=cx+sd*R*.62+Math.cos(a+t)*rr, py=cy+R*.05+Math.sin(a+t)*rr; a?x.lineTo(px,py):x.moveTo(px,py);} x.stroke(); });
+      x.restore();
+      // banda roja (cuello de su casaca)
+      x.save(); x.globalAlpha=.85; x.strokeStyle="#d81f45"; x.lineWidth=7; x.beginPath(); x.ellipse(cx,cy+R*.78,R*.62,R*.13,0,0,Math.PI); x.stroke(); x.restore();
+      staff(true);
+      // notas
+      if(talk&&Math.random()<smooth*.5+.03) notes.push({x:cx+(Math.random()-.5)*R*1.4,y:cy-R*.6,vy:-(1+Math.random()*1.8),vx:(Math.random()-.5)*1.2,a:1,g:glyph[Math.random()*4|0],s:26+Math.random()*22});
+      notes=notes.filter(n=>n.a>0.02); notes.forEach(n=>{ n.x+=n.vx; n.y+=n.vy; n.a*=0.985; x.globalAlpha=n.a; x.fillStyle="#dff7ff"; x.font=n.s+"px serif"; x.fillText(n.g,n.x,n.y); }); x.globalAlpha=1;
+      raf=requestAnimationFrame(frame); }
+    if(raf) cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }
+  return {start};
+})();
+/* Versión fina: esfera en WebGL (raymarching con ruido 3D) + capa 2D para pentagrama y notas */
+window.MOZART_HOLO = ()=>`<div class="mzc"><canvas class="mzgl" width="480" height="480"></canvas><canvas class="mzorb" width="640" height="640"></canvas><div class="mzbowwrap">${window.MOZART_BOW("h")}</div></div>`;
+window.MZ_ORB = (function(){
+  const VS="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+  const FS=`precision highp float;uniform vec2 R;uniform float T,V,S;
+  vec3 h3(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return -1.+2.*fract(sin(p)*43758.5453);}
+  float n3(vec3 p){vec3 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
+   return mix(mix(mix(dot(h3(i),f),dot(h3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),mix(dot(h3(i+vec3(0,1,0)),f-vec3(0,1,0)),dot(h3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),
+              mix(mix(dot(h3(i+vec3(0,0,1)),f-vec3(0,0,1)),dot(h3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),mix(dot(h3(i+vec3(0,1,1)),f-vec3(0,1,1)),dot(h3(i+vec3(1,1,1)),f-vec3(1,1,1)),u.x),u.y),u.z);}
+  float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n3(p);p*=2.03;a*=.5;}return s;}
+  float map(vec3 p){float amp=.03+V*.09+S*.015;float d=fbm(p*1.3+vec3(0.,T*.35,T*.22))*amp+sin(p.y*5.+T*6.)*V*.035+sin(p.x*4.-T*4.)*V*.02;return length(p)-1.+d;}
+  vec3 nor(vec3 p){vec2 e=vec2(.002,0.);return normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));}
+  void main(){vec2 uv=(gl_FragCoord.xy*2.-R)/R.y;vec3 ro=vec3(0.,0.,3.6),rd=normalize(vec3(uv,-2.2));
+   float t=0.,glow=0.,hit=0.;for(int i=0;i<72;i++){vec3 p=ro+rd*t;float d=map(p);glow+=.012/(.02+d*d*12.);if(d<.001){hit=1.;break;}t+=d*.8;if(t>6.)break;}
+   vec4 col=vec4(0.);
+   if(hit>.5){vec3 p=ro+rd*t,n=nor(p);float fr=pow(1.-max(dot(n,-rd),0.),2.2);
+    vec3 base=mix(vec3(.97,.985,1.),vec3(.62,.78,1.),fr);
+    vec3 iri=.5+.5*cos(6.2831*(fr*1.1+n.y*.25+T*.05+vec3(0.,.33,.67)));
+    float band=smoothstep(.16,0.,abs(p.y+sin(p.x*3.+T*2.2)*(.12+V*.25)-.02*sin(T)));
+    vec3 c=mix(base,iri,.35*fr+.55*band);
+    vec3 L=normalize(vec3(-.5,.7,.8));float sp=pow(max(dot(reflect(-L,n),-rd),0.),48.);float df=.55+.45*max(dot(n,L),0.);
+    c=c*df+sp*.9+fr*vec3(.4,.6,1.)*.6;
+    float collar=smoothstep(.06,0.,abs(p.y+.78))*smoothstep(-.2,.3,n.z);c=mix(c,vec3(.86,.12,.24),collar*.85);
+    col=vec4(c,1.);}
+   vec3 g=vec3(.55,.85,1.)*glow*(.05+V*.12);col.rgb+=g*(1.-col.a);col.a=max(col.a,clamp(length(g)*1.4,0.,1.));
+   gl_FragColor=vec4(col.rgb*col.a,col.a);}`;
+  let raf=null, notes=[], sm=0, ss=0;
+  function start(cvGL,cv2,getVol,getState){ const t0=performance.now();
+    const gl=cvGL.getContext("webgl",{premultipliedAlpha:true,alpha:true,antialias:true}); let prog=null,uR,uT,uV,uS;
+    if(gl){ const sh=(ty,src)=>{const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);return s;}; prog=gl.createProgram(); gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(prog);
+      if(!gl.getProgramParameter(prog,gl.LINK_STATUS)) prog=null; else { gl.useProgram(prog); const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+        const loc=gl.getAttribLocation(prog,"p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0); uR=gl.getUniformLocation(prog,"R"); uT=gl.getUniformLocation(prog,"T"); uV=gl.getUniformLocation(prog,"V"); uS=gl.getUniformLocation(prog,"S"); } }
+    const x=cv2.getContext("2d"), W=cv2.width, H=cv2.height, cx=W/2, cy=H/2, Rr=W*0.305, glyph=["♪","♫","♩","♬"];
+    function frame(now){ if(!cv2.isConnected){ raf=null; return; } const t=(now-t0)/1000, talk=getState()==="talk", v=Math.min(1,getVol());
+      sm+=((talk?v:0)-sm)*.18; ss+=((talk?1:0)-ss)*.05;
+      if(prog){ gl.viewport(0,0,cvGL.width,cvGL.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(uR,cvGL.width,cvGL.height); gl.uniform1f(uT,t); gl.uniform1f(uV,sm); gl.uniform1f(uS,ss); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
+      x.clearRect(0,0,W,H);
+      if(!prog){ const g=x.createRadialGradient(cx-Rr*.3,cy-Rr*.35,Rr*.1,cx,cy,Rr); g.addColorStop(0,"#fff"); g.addColorStop(1,"#7fa6e8"); x.fillStyle=g; x.beginPath(); x.arc(cx,cy,Rr*(1+sm*.08),0,7); x.fill(); }
+      const tilt=.28+Math.sin(t*.45)*.05, rot=t*.5, wob=sm*10;
+      for(let k=0;k<5;k++){ const rx=Rr*1.16+k*7, ry=rx*tilt, off=(k-2)*5; for(const front of [false,true]){ x.beginPath(); let started=false;
+          for(let a=0;a<=Math.PI*2+.01;a+=.03){ const s=Math.sin(a+rot), isF=s>=0; if(isF!==front){ started=false; continue; }
+            const px=cx+Math.cos(a+rot)*rx, py=cy+s*ry+off+Math.sin(a*6+t*4)*wob*.25; started?x.lineTo(px,py):x.moveTo(px,py); started=true; }
+          x.strokeStyle="rgba(200,240,255,"+(front?.8:.22)+")"; x.lineWidth=front?1.8:1.2; x.shadowColor="rgba(150,220,255,.8)"; x.shadowBlur=front?8:0; x.stroke(); } }
+      x.shadowBlur=0;
+      if(talk&&Math.random()<sm*.45+.02) notes.push({x:cx+(Math.random()-.5)*Rr*1.6,y:cy-Rr*.5,vy:-(.8+Math.random()*1.6),vx:(Math.random()-.5),a:1,r:(Math.random()-.5)*.6,g:glyph[Math.random()*4|0],s:22+Math.random()*20});
+      notes=notes.filter(n=>n.a>.03); for(const n of notes){ n.x+=n.vx+Math.sin(n.y*.05)*.4; n.y+=n.vy; n.a*=.983; x.save(); x.globalAlpha=n.a; x.translate(n.x,n.y); x.rotate(n.r); x.fillStyle="#e6f9ff"; x.shadowColor="#9fe4ff"; x.shadowBlur=10; x.font=n.s+"px serif"; x.fillText(n.g,0,0); x.restore(); }
+      raf=requestAnimationFrame(frame); }
+    if(raf) cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }
+  return {start};
+})();

@@ -566,7 +566,7 @@ function trFrases(L1){ const pane=$("#trPane");
 
 
 /* ---------- Mozart: concierge con voz, holograma y widgets ---------- */
-const MZ_AGENT="agent_0301ma0rkjk5fxjtadtvn30xw02r"; let mzConv=null, mzRaf=null;
+const MZ_AGENT="agent_0301ma0rkjk5fxjtadtvn30xw02r"; let mzConv=null, mzRaf=null, mzMuted=false;
 function mzHoy(){ const t=new Date(); if(t.getFullYear()===2027&&t.getMonth()===3&&t.getDate()>=6&&t.getDate()<=19){ const d=DAYS.find(x=>x.d===t.getDate()); return d.w+" "+d.d+" de abril (día "+d.d+"), en "+d.cityName; }
   const d=DAYS.find(x=>x.d===curDay); return "antes del viaje (hoy es "+t.toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"})+"); en la app está viendo el día "+d.d+" de abril, "+d.cityName; }
 function mzVotos(){ return POLLS.map(p=>{ const l=leading(p.id); return p.q+": "+(l?l.label:"sin votos"); }).join("; "); }
@@ -596,15 +596,16 @@ function mzAdd(html){ const log=$("#mzLog"); if(!log||!html) return; log.insertA
   log.querySelectorAll("[data-mzday]").forEach(b=>b.onclick=()=>{ curDay=+b.dataset.mzday; closeMozart(); location.hash="plan"; renderPlan(); });
   log.querySelectorAll("[data-mzstamp]").forEach(b=>b.onclick=()=>{ const k=b.dataset.mzstamp; closeMozart(); stampSheet(k); }); }
 function mzAnim(){ const fig=document.querySelector(".mzholo"); if(!fig){ mzRaf=null; return; } let v=0; try{ if(mzConv) v=mzConv.getOutputVolume(); }catch(e){}
-  fig.style.setProperty("--v",Math.min(1,v*2.2).toFixed(3)); mzRaf=requestAnimationFrame(mzAnim); }
+  window.__mzv=Math.min(1,v*2.2); fig.style.setProperty("--v",window.__mzv.toFixed(3)); mzRaf=requestAnimationFrame(mzAnim); }
 async function mzStop(){ if(mzConv){ const c=mzConv; mzConv=null; try{ await c.endSession(); }catch(e){} } }
 function closeMozart(){ mzStop(); cancelAnimationFrame(mzRaf); mzRaf=null; const o=$("#mozart"); if(o) o.remove(); }
 function openMozart(intro){ closeMozart();
   document.body.insertAdjacentHTML("beforeend",'<div id="mozart" class="mzov" role="dialog" aria-modal="true" aria-label="Mozart, su concierge"><div class="mztop"><div><b>Mozart</b><small>Su concierge vienés</small></div><button type="button" class="chip" id="mzX">Cerrar</button></div>'+
-   '<div class="mzholo idle"><div class="mzbeam"></div><div class="mzspin">'+window.MOZART_SVG('b')+'</div><div class="mzscan"></div><div class="mzbase"></div></div>'+
+   '<div class="mzholo idle"><div class="mzbeam"></div>'+window.MOZART_HOLO()+'<div class="mzscan"></div><div class="mzbase"></div></div>'+
    '<div class="mzstate" id="mzState">Toca para hablar con Mozart</div><div class="mzlog" id="mzLog"></div>'+
-   '<div class="mzbar"><button type="button" class="chip pri" id="mzGo">Hablar con Mozart</button><input id="mzIn" placeholder="O escríbele aquí…" enterkeyhint="send"></div></div>');
+   '<div class="mzbar"><button type="button" class="chip pri" id="mzGo">Hablar con Mozart</button><button type="button" class="chip mzmute" id="mzMute" hidden aria-pressed="false">Silenciar mi micrófono</button><input id="mzIn" placeholder="O escríbele aquí…" enterkeyhint="send"></div></div>');
   $("#mzX").addEventListener("click",closeMozart);
+  window.__mzv=0; MZ_ORB.start(document.querySelector(".mzgl"),document.querySelector(".mzorb"),()=>window.__mzv||0,()=>document.querySelector(".mzholo.talk")?"talk":"idle");
   const holo=document.querySelector(".mzholo"), st=$("#mzState"), go=$("#mzGo"), log=$("#mzLog");
   const start=async(text)=>{ go.disabled=true; st.textContent="Mozart afina su violín…";
     try{ if(!elLib) elLib=await import("https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.39.0/+esm");
@@ -613,18 +614,19 @@ function openMozart(intro){ closeMozart();
         dynamicVariables:{nombre:me?TRAVELERS[me].name:"viajero", grupo:me?(TRAVELERS[me].role==="tour"?"Theo y For (tour)":"Salo y Areli (congreso)"):"los cuatro", hoy:mzHoy(), votos:mzVotos()},
         clientTools:{ mostrar_widget:({tipo,clave})=>{ mzAdd(mzCard(tipo,clave)); return "mostrado"; } },
         onMessage:m=>{ if(!m||!m.message) return; mzAdd('<div class="msg2 '+(m.role==="user"?"tthem":"tme")+'"><small>'+(m.role==="user"?"Tú":"Mozart")+'</small><p>'+esc(m.message)+'</p></div>'); },
-        onModeChange:m=>{ holo.classList.toggle("talk",m.mode==="speaking"); holo.classList.remove("idle"); st.textContent=m.mode==="speaking"?"Mozart está hablando…":"Mozart le escucha…"; },
-        onDisconnect:()=>{ mzConv=null; if(go.isConnected){ go.textContent="Hablar con Mozart"; holo.classList.add("idle"); holo.classList.remove("talk"); st.textContent="Toca para hablar con Mozart"; } },
+        onModeChange:m=>{ holo.classList.toggle("talk",m.mode==="speaking"); holo.classList.remove("idle"); st.textContent=m.mode==="speaking"?"Mozart está hablando…":(mzMuted?"Micrófono en silencio · escríbale o actívelo":"Mozart le escucha…"); },
+        onDisconnect:()=>{ mzConv=null; mzMuted=false; if(go.isConnected){ const mb=$("#mzMute"); mb.hidden=true; mb.setAttribute("aria-pressed","false"); mb.textContent="Silenciar mi micrófono"; go.textContent="Hablar con Mozart"; holo.classList.add("idle"); holo.classList.remove("talk"); st.textContent="Toca para hablar con Mozart"; } },
         onError:()=>{ st.textContent="Se cayó la conexión. Intente otra vez."; } });
-      go.textContent="Terminar"; st.textContent="Mozart le escucha…"; if(!mzRaf) mzAnim();
+      go.textContent="Terminar"; $("#mzMute").hidden=false; st.textContent="Mozart le escucha…"; if(!mzRaf) mzAnim();
       if(text) setTimeout(()=>{ try{ mzConv&&mzConv.sendUserMessage(text); }catch(e){} },900);
     }catch(e){ mzConv=null; st.textContent=e&&e.name==="NotAllowedError"?"Permita el micrófono para hablar con Mozart.":"No se pudo conectar. Revise su internet."; }
     go.disabled=false; };
   go.addEventListener("click",()=>{ if(mzConv){ mzStop(); } else start(); });
+  $("#mzMute").addEventListener("click",e=>{ mzMuted=!mzMuted; try{ mzConv&&mzConv.setMicMuted(mzMuted); }catch(err){} const b=e.currentTarget; b.setAttribute("aria-pressed",mzMuted); b.textContent=mzMuted?"Activar mi micrófono":"Silenciar mi micrófono"; holo.classList.toggle("muted",mzMuted); if(!holo.classList.contains("talk")) st.textContent=mzMuted?"Micrófono en silencio · escríbale o actívelo":"Mozart le escucha…"; });
   $("#mzIn").addEventListener("keydown",e=>{ if(e.key!=="Enter") return; const q=e.target.value.trim(); if(!q) return; e.target.value=""; if(mzConv){ try{ mzConv.sendUserMessage(q); }catch(err){} } else start(q); });
   if(intro) start(intro);
 }
-(function(){ const b=document.createElement("button"); b.type="button"; b.className="trfab mzfab"; b.setAttribute("aria-label","Mozart, su concierge"); b.innerHTML='<span class="mzmini">'+window.MOZART_SVG('a')+'</span><span>Mozart</span>'; b.addEventListener("click",()=>openMozart()); document.body.appendChild(b); })();
+(function(){ const b=document.createElement("button"); b.type="button"; b.className="trfab mzfab"; b.setAttribute("aria-label","Mozart, su concierge"); b.innerHTML='<span class="mzmini">'+window.MOZART_BOW('a')+'</span><span>Mozart</span>'; b.addEventListener("click",()=>openMozart()); document.body.appendChild(b); })();
 
 /* ---------- Minueto de bienvenida (sintetizado en el navegador) ---------- */
 const MINUET=(()=>{ const N={D3:146.83,G3:196,A3:220,B3:246.94,C4:261.63,D4:293.66,E4:329.63,"F#4":369.99,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,"F#5":739.99,G5:783.99};
