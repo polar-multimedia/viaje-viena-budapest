@@ -87,7 +87,7 @@ const WXCODE = c=>c===0?"Despejado":c<=2?"Parcialmente nublado":c===3?"Nublado":
 const wxCache = {};
 async function liveWx(key){
   if(wxCache[key]) return wxCache[key]; const w=WX[key];
-  try{ const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+w.lat+"&longitude="+w.lon+"&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=16");
+  try{ const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+w.lat+"&longitude="+w.lon+"&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=auto&forecast_days=16");
     const j=await r.json(); wxCache[key]=j; return j; }catch(e){ return null; }
 }
 let fx=null;
@@ -203,6 +203,29 @@ let meMarker={};
 function drawMe(m){ if(!m||!pos) return; const k=m._leaflet_id; if(meMarker[k]) meMarker[k].setLatLng(pos); else meMarker[k]=L.marker(pos,{icon:L.divIcon({className:"",html:'<div class="me-dot"></div>',iconSize:[16,16],iconAnchor:[8,8]}),zIndexOffset:1000}).addTo(m); }
 function dayPts(d){ const st=dayStops(d).filter(s=>s.p); const seq=[]; st.forEach(s=>{ if(seq[seq.length-1]!==s.p) seq.push(s.p); }); if(d.route&&!d.poll) return d.route; if(d.poll){ const r=OPTROUTES[dayChoice(d)]; if(r) return r; } return seq; }
 
+
+/* ---------- widget de clima: todos los lugares del viaje ---------- */
+const WXCITIES=["vie","gyr","bud","bal","bts","ams"];
+let wxSel=null;
+function wxIcon(c,size){ const z=size||26, k=c===0?"sun":c<=2?"part":c===3||c<=48?"cloud":c<=67||(c>=80&&c<=82)?"rain":c<=77||(c>=85&&c<=86)?"snow":"storm";
+  const sun='<circle cx="12" cy="12" r="4.2" fill="#ffd27a"/><g stroke="#ffd27a" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g>';
+  const cl='<path d="M7.5 18.5h9a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.4 1.6A3.3 3.3 0 0 0 7.5 18.5z" fill="#dfe6f5"/>';
+  const g={sun, part:'<g transform="translate(-3 -3) scale(.8)">'+sun+'</g><g transform="translate(2 2) scale(.85)">'+cl+'</g>', cloud:cl,
+    rain:cl+'<g stroke="#7fb2ff" stroke-width="1.8" stroke-linecap="round"><path d="M9 20.5l-1 2M13 20.5l-1 2M17 20.5l-1 2"/></g>',
+    snow:cl+'<g fill="#fff"><circle cx="9" cy="21.5" r="1"/><circle cx="13" cy="22" r="1"/><circle cx="17" cy="21.5" r="1"/></g>',
+    storm:cl+'<path d="M12.5 18l-2 3.5h2.4l-1.4 3" stroke="#ffd27a" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'}[k];
+  return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 24 25" aria-hidden="true">'+g+'</svg>'; }
+function wxWidget(d){ if(!wxSel||!WXCITIES.includes(wxSel)) wxSel=WXCITIES.includes(DAYWX[d.d])?DAYWX[d.d]:"vie";
+  return '<div class="tile w2 wxw" id="wxWidget"><div class="lab">Clima en los lugares del viaje</div><div class="seg" style="margin:8px -15px 10px;padding:0 15px">'+WXCITIES.map(k=>'<button type="button" class="chip" data-wx="'+k+'" aria-pressed="'+(wxSel===k)+'">'+esc(WX[k].name)+'</button>').join("")+'</div><div id="wxBody"><div class="sub">Cargando pronóstico…</div></div></div>'; }
+async function fillWxWidget(){ const el=$("#wxBody"); if(!el) return; const k=wxSel, w=WX[k], j=await liveWx(k); if(!el.isConnected||k!==wxSel) return;
+  if(!j||!j.daily){ el.innerHTML='<div class="sub">Sin conexión. En abril, '+esc(w.name)+' ronda '+w.avg[0]+'° de día y '+w.avg[1]+'° de noche.</div>'; return; }
+  const D=j.daily, trip=D.time.some(t=>t>="2027-04-06"&&t<="2027-04-19");
+  const days=D.time.map((t,i)=>{ const dt=new Date(t+"T12:00:00"), inTrip=t>="2027-04-06"&&t<="2027-04-19";
+    return '<div class="wxd'+(inTrip?' trip':'')+'"><span>'+(i===0?'Hoy':dt.toLocaleDateString("es-MX",{weekday:"short"}).replace(".",""))+'</span><small>'+dt.getDate()+'</small>'+wxIcon(D.weather_code[i])+'<b>'+Math.round(D.temperature_2m_max[i])+'°</b><em>'+Math.round(D.temperature_2m_min[i])+'°</em>'+(D.precipitation_probability_max&&D.precipitation_probability_max[i]!=null?'<i>'+D.precipitation_probability_max[i]+'%</i>':'')+'</div>'; }).join("");
+  el.innerHTML='<div class="wxnow">'+wxIcon(j.current.weather_code,54)+'<div><div class="big">'+Math.round(j.current.temperature_2m)+'°</div><div class="sub"><span class="live">Ahora en '+esc(w.name)+'</span> · '+WXCODE(j.current.weather_code)+'</div></div><div class="wxavg"><small>Abril típico</small><b>'+w.avg[0]+'° / '+w.avg[1]+'°</b></div></div>'+
+    '<div class="wxdays">'+days+'</div><p class="sub" style="margin:8px 0 0">'+(trip?'Los días marcados son los del viaje.':'Pronóstico de los próximos 16 días. Desde el 21 de marzo ya aparecen los días del viaje.')+' Datos de Open-Meteo.</p>'; }
+function bindWxWidget(root){ root.querySelectorAll("[data-wx]").forEach(b=>b.addEventListener("click",()=>{ wxSel=b.dataset.wx; root.querySelectorAll("[data-wx]").forEach(x=>x.setAttribute("aria-pressed",x===b)); $("#wxBody").innerHTML='<div class="sub">Cargando pronóstico…</div>'; fillWxWidget(); })); fillWxWidget(); }
+
 /* ---------- PLAN ---------- */
 function renderPlan(){
   const d=DAYS.find(x=>x.d===curDay); setBg(dayBg(d));
@@ -212,6 +235,7 @@ function renderPlan(){
   h+='<div class="tile w2 hero"><div class="meta">'+(d.flags||[]).map(c=>flag(c,22,15)).join("")+'<span class="ctag" style="background:'+cityHex+'">'+esc(d.cityName)+'</span><span>'+d.w+' '+d.d+' de abril</span></div><h1>'+esc(d.title)+'</h1></div>';
   h+='<div class="tile" id="wxTile"><div class="lab">Clima</div><div class="sub">Cargando…</div></div>';
   h+='<div class="tile">'+countdown()+'</div>';
+  h+=wxWidget(d);
   h+=breelTile(d);
   if(d.poll){ const l=leading(d.poll), ch=dayChoice(d), lab=(POLLS.find(p=>p.id===d.poll).options.find(o=>o[0]===ch)||[])[1];
     h+='<div class="tile w2"><div class="lab">Excursión a elegir</div><div class="mid">'+(l?'Va ganando: '+esc(l.label):'Propuesta: '+esc(lab))+'</div><div class="sub">'+(l?l.n+' voto'+(l.n>1?'s':''):'Todavía nadie vota')+'</div><div class="row"><a class="chip pri" href="#votar">Votar</a></div></div>'; }
@@ -222,7 +246,7 @@ function renderPlan(){
   h+='<div class="tile" id="fxTile"><div class="lab">Tipo de cambio</div><div class="sub">Cargando…</div></div>';
   h+='<div class="tile"><div class="lab">En vivo</div><div class="row" style="flex-direction:column;align-items:stretch">'+liveLinks(d)+'</div></div>';
   h+='</div>';
-  const el=$("#s-plan"); el.innerHTML=h; brBind(el);
+  const el=$("#s-plan"); el.innerHTML=h; brBind(el); bindWxWidget(el);
   el.querySelectorAll(".dp").forEach(b=>b.addEventListener("click",()=>{ curDay=+b.dataset.d; renderPlan(); }));
   el.querySelectorAll(".wb").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.k; let S2=new Set(selSet()); if(k==="*") S2=S2.size===4&&me?new Set([me]):new Set(ALLK); else if(S2.has(k)){ if(S2.size>1) S2.delete(k); } else S2.add(k); sel=S2; renderPlan(); }));
   el.querySelectorAll("[data-stamp]").forEach(b=>b.addEventListener("click",e=>{ e.preventDefault(); stampSheet(b.dataset.stamp); }));
