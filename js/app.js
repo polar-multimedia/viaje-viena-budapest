@@ -570,41 +570,70 @@ const MZ_AGENT="agent_0301ma0rkjk5fxjtadtvn30xw02r"; let mzConv=null, mzRaf=null
 function mzHoy(){ const t=new Date(); if(t.getFullYear()===2027&&t.getMonth()===3&&t.getDate()>=6&&t.getDate()<=19){ const d=DAYS.find(x=>x.d===t.getDate()); return d.w+" "+d.d+" de abril (día "+d.d+"), en "+d.cityName; }
   const d=DAYS.find(x=>x.d===curDay); return "antes del viaje (hoy es "+t.toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"})+"); en la app está viendo el día "+d.d+" de abril, "+d.cityName; }
 function mzVotos(){ return POLLS.map(p=>{ const l=leading(p.id); return p.q+": "+(l?l.label:"sin votos"); }).join("; "); }
-function mzCard(tipo,clave){ clave=String(clave||"").trim(); let h="";
-  if(tipo==="dia"||tipo==="ruta"){ const d=DAYS.find(x=>x.d===parseInt(clave,10)); if(!d) return "";
-    const st=dayStops(d), pts=dayPts(d).map(placeLL).filter(Boolean);
-    h='<div class="lab">'+d.w+' '+d.d+' de abril · '+esc(d.cityName)+'</div><b>'+esc(d.title)+'</b>'+(tipo==="dia"?'<ul class="mzl">'+st.slice(0,7).map(s=>'<li><span>'+esc(s.t)+'</span>'+esc(s.name)+'</li>').join("")+'</ul>':'')+
-      '<div class="row"><button type="button" class="chip" data-mzday="'+d.d+'">Ver el día</button>'+(pts.length?'<a class="chip pri" target="_blank" rel="noopener" href="'+gmDir(pts,d.city==="reg"?"driving":"walking")+'">Ruta en Google Maps</a>':'')+'</div>'; }
-  else if(tipo==="lugar"){ const p=P[clave]; if(!p) return ""; const st=PMAP[clave], dd=distTo(clave);
-    h='<div class="lab">Lugar'+(st?' · sello '+RAR[st.rar].toLowerCase():'')+'</div><b>'+esc(p[0])+'</b>'+(HI[clave]?'<ul class="mzl">'+HI[clave].slice(0,3).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+(dd!=null?'<p class="sub">Estás a '+(dd>1000?(dd/1000).toFixed(1)+' km':Math.round(dd)+' m')+'</p>':'')+
-      '<div class="row"><a class="chip pri" target="_blank" rel="noopener" href="'+gmSearch(p[1],p[2],p[0])+'">Cómo llegar</a>'+(st?'<button type="button" class="chip" data-mzstamp="'+clave+'">Ver sello</button>':'')+'</div>'; }
-  else if(tipo==="vuelo"){ const f=FLIGHTS[clave.toUpperCase().replace(/\s/g,"")]; if(!f) return ""; const k=clave.toUpperCase().replace(/\s/g,"");
-    h='<div class="lab">Vuelo</div><b>'+esc(f.title)+'</b><table class="tbl">'+f.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join("")+(me&&SEATS[me]&&SEATS[me][k]?'<tr class="me"><td>Tu asiento</td><td>'+SEATS[me][k]+'</td></tr>':'')+'</table><div class="row"><a class="chip" target="_blank" rel="noopener" href="https://www.flightradar24.com/data/flights/'+k.toLowerCase()+'"><span class="live">Estado en vivo</span></a></div>'; }
-  else if(tipo==="hotel"){ const ho=clave==="hotelroyal"?{name:"Hotel Royal",area:"Singerstraße 3, Viena",note:"Noches del 7 al 10, a 2 minutos de la catedral.",lat:48.2079,lon:16.3724}:HOTELS.find(x=>x.id===clave); if(!ho) return "";
-    h='<div class="lab">Hotel</div><b>'+esc(ho.name)+'</b><p class="sub">'+esc(ho.area)+'</p><p>'+esc(ho.note)+'</p><div class="row"><a class="chip pri" target="_blank" rel="noopener" href="'+gmSearch(ho.lat,ho.lon,ho.name)+'">Cómo llegar</a></div>'; }
-  else if(tipo==="clima"){ const [c,dn]=clave.split(":"); const w=WX[c]; if(!w) return ""; const id="mzwx"+Math.random().toString(36).slice(2);
-    h='<div class="lab">Clima · '+esc(w.name)+(dn?' · '+dn+' de abril':'')+'</div><div id="'+id+'" class="wxp" style="margin-top:6px">'+wxIcon(2,40)+'<div class="wxpn"><b>'+esc(w.name)+'</b><span>Abril típico</span></div><div class="wxpt"><b>'+w.avg[0]+'°</b><em>'+w.avg[1]+'°</em></div></div>';
+function placeImg(id){ const k=Object.keys(BG).find(k=>DAYS.find(d=>d.d==k&&d.stops.some(x=>x.p===id))); return k?BG[k]:null; }
+async function dayImages(d){ const imgs=[]; const bg=dayBg(d); if(bg) imgs.push({src:"img/"+bg+".webp",cap:d.title});
+  const seen=new Set([bg]); dayStops(d).forEach(s=>{ const im=s.p&&placeImg(s.p); if(im&&!seen.has(im)){ seen.add(im); imgs.push({src:"img/"+im+".webp",cap:P[s.p][0]}); } });
+  for(const b of BR.filter(b=>b.d===d.d&&brMeta[brId(b)])){ try{ const bl=await brGet(brId(b)); if(bl) imgs.push({src:URL.createObjectURL(bl),cap:"Tu B-Reel · "+brPlace(b)}); }catch(e){} }
+  return imgs; }
+function mzGallery(list,i){ i=i||0; const o=document.createElement("div"); o.className="mzgal"; o.innerHTML='<button type="button" class="chip mzgx">Cerrar</button><div class="mzgs">'+list.map(g=>'<figure><img src="'+g.src+'" alt=""><figcaption>'+esc(g.cap)+'</figcaption></figure>').join("")+'</div>';
+  document.body.appendChild(o); o.querySelector(".mzgx").onclick=()=>o.remove(); const sc=o.querySelector(".mzgs"); requestAnimationFrame(()=>sc.scrollTo({left:sc.clientWidth*i})); }
+function mzCard(tipo,clave){ clave=String(clave||"").trim(); let h="", title="", cls="";
+  if(tipo==="dia"||tipo==="ruta"){ const d=DAYS.find(x=>x.d===parseInt(clave,10)); if(!d) return null;
+    const st=dayStops(d), pts=dayPts(d).map(placeLL).filter(Boolean), dc=dayCost(d); title=d.w+" "+d.d+" · "+d.cityName; cls="wd";
+    h='<div class="wimg" style="background-image:url(img/'+dayBg(d)+'.webp)"><span class="ctag" style="background:'+CITYHEX[d.city]+'">'+esc(d.cityName)+'</span><div><small>'+d.w+' '+d.d+' de abril</small><b>'+esc(d.title)+'</b></div></div>'+
+      (tipo==="dia"?'<ol class="wtl">'+st.slice(0,8).map(s=>'<li><span>'+esc(s.t)+'</span><div><b>'+esc(s.name)+'</b>'+(s.who!=="all"?'<em>'+(s.who==="tour"?"Theo y For":"Salo y Areli")+'</em>':'')+(s.cl?'<small>'+esc(s.cl)+'</small>':'')+'</div></li>').join("")+'</ol>':'<p class="sub">'+pts.length+' paradas'+(dc!=null?' · ≈ '+fmtE(dc)+' por persona':'')+'</p>')+
+      '<div class="row"><button type="button" class="chip" data-mzimg="'+d.d+'">Ver imágenes</button><button type="button" class="chip" data-mzday="'+d.d+'">Abrir el día</button>'+(pts.length?'<a class="chip pri" target="_blank" rel="noopener" href="'+gmDir(pts,d.city==="reg"?"driving":"walking")+'">Ruta en Maps</a>':'')+'</div>'; }
+  else if(tipo==="lugar"){ const p=P[clave]; if(!p) return null; const st=PMAP[clave], dd=distTo(clave), im=placeImg(clave); title=p[0]; cls="wl";
+    h=(im?'<div class="wimg" style="background-image:url(img/'+im+'.webp)">'+(st?'<span class="ctag r'+st.rar+'">Sello '+RAR[st.rar].toLowerCase()+(got[clave]?' · atrapado':'')+'</span>':'')+'<div><small>Lugar</small><b>'+esc(p[0])+'</b></div></div>':'<div class="lab">Lugar</div><b class="wt">'+esc(p[0])+'</b>')+
+      (HI[clave]?'<ul class="wbul">'+HI[clave].slice(0,3).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+(dd!=null?'<p class="wdist">'+(dd>1000?(dd/1000).toFixed(1)+' km':Math.round(dd)+' m')+' de ti</p>':'')+
+      '<div class="row"><a class="chip pri" target="_blank" rel="noopener" href="'+gmSearch(p[1],p[2],p[0])+'">Cómo llegar</a>'+(im?'<button type="button" class="chip" data-mzpimg="'+clave+'">Ver imagen</button>':'')+(st?'<button type="button" class="chip" data-mzstamp="'+clave+'">Ver sello</button>':'')+'</div>'; }
+  else if(tipo==="vuelo"){ const k=clave.toUpperCase().replace(/\s/g,""), f=FLIGHTS[k]; if(!f) return null; title=f.title.split(" · ")[0]; cls="wv";
+    const [code,route]=f.title.split(" · "), [a,b]=(route||"").split(" → "), sale=(f.rows[0]||[])[1]||"", llega=(f.rows[1]||[])[1]||"", hr=x=>(x.match(/\d{1,2}:\d{2}/)||[""])[0];
+    h='<div class="lab">Vuelo '+esc(code)+'</div><div class="wfl"><div><b>'+esc(hr(sale))+'</b><span>'+esc(a||"")+'</span></div><div class="wpath"><i></i><svg viewBox="0 0 24 24"><path d="M2 16l20-8-6 12-3-5-5 3z" fill="currentColor"/></svg></div><div><b>'+esc(hr(llega))+'</b><span>'+esc(b||"")+'</span></div></div>'+
+      '<table class="tbl">'+f.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join("")+'</table>'+(me&&SEATS[me]&&SEATS[me][k]?'<div class="wseat">Tu asiento <b>'+SEATS[me][k]+'</b></div>':'')+
+      '<div class="row"><a class="chip" target="_blank" rel="noopener" href="https://www.flightradar24.com/data/flights/'+k.toLowerCase()+'"><span class="live">Estado en vivo</span></a></div>'; }
+  else if(tipo==="hotel"){ const ho=clave==="hotelroyal"?{name:"Hotel Royal",area:"Singerstraße 3, Viena",note:"Noches del 7 al 10, a 2 minutos de la catedral.",lat:48.2079,lon:16.3724,img:"d07"}:HOTELS.find(x=>x.id===clave); if(!ho) return null; title=ho.name; cls="wh";
+    h='<div class="wimg" style="background-image:url(img/'+(ho.img||"libre")+'.webp)"><span class="ctag">Hotel</span><div><small>'+esc(ho.area)+'</small><b>'+esc(ho.name)+'</b></div></div><p>'+esc(ho.note)+'</p>'+(ho.price?'<p class="sub">'+esc(ho.price)+(ho.park?' · '+esc(ho.park):'')+'</p>':'')+'<div class="row"><a class="chip pri" target="_blank" rel="noopener" href="'+gmSearch(ho.lat,ho.lon,ho.name)+'">Cómo llegar</a></div>'; }
+  else if(tipo==="clima"){ const [c,dn]=clave.split(":"); const w=WX[c]; if(!w) return null; const id="mzwx"+Math.random().toString(36).slice(2); title="Clima · "+w.name; cls="wc";
+    h='<div class="lab">Clima · '+esc(w.name)+(dn?' · '+dn+' de abril':'')+'</div><div id="'+id+'" class="wwx">'+wxIcon(2,84)+'<div><b>'+w.avg[0]+'°</b><span>mín '+w.avg[1]+'° · abril típico</span></div></div>';
     setTimeout(async()=>{ const j=await liveWx(c), el=document.getElementById(id); if(!el||!j||!j.daily) return; const i=dn?j.daily.time.indexOf(tripDate(+dn)):-1;
-      if(i>=0) el.innerHTML=wxIcon(j.daily.weather_code[i],40)+'<div class="wxpn"><b>'+esc(w.name)+'</b><span>'+WXCODE(j.daily.weather_code[i])+'</span></div><div class="wxpt"><b>'+Math.round(j.daily.temperature_2m_max[i])+'°</b><em>'+Math.round(j.daily.temperature_2m_min[i])+'°</em></div>';
-      else if(j.current) el.querySelector(".wxpn span").innerHTML='Abril típico · <span class="live">hoy '+Math.round(j.current.temperature_2m)+'°</span>'; },0); }
-  else if(tipo==="votacion"){ const p=POLLS.find(x=>x.id===clave); if(!p) return ""; const l=leading(p.id);
-    h='<div class="lab">Votación</div><b>'+esc(p.q)+'</b><p>'+(l?'Va ganando: '+esc(l.label):'Todavía nadie vota')+'</p><div class="row"><a class="chip pri" href="#votar">Votar</a></div>'; }
-  else if(tipo==="presupuesto"){ h='<div class="lab">Presupuesto por persona</div><table class="tbl">'+BUDGET.map(b=>'<tr><td>'+esc(b[0])+'</td><td>'+b[2]+'–'+b[3]+' €</td></tr>').join("")+'</table>'; }
-  else if(tipo==="info"){ h='<div class="lab">Datos útiles</div>'+INFO.slice(0,3).map(([t,l])=>'<p><b>'+esc(t)+'</b><br>'+esc(l[0])+'</p>').join(""); }
-  return h?'<div class="mzcard">'+h+'</div>':""; }
-function mzAdd(html){ const log=$("#mzLog"); if(!log||!html) return; log.insertAdjacentHTML("beforeend",html); log.scrollTop=log.scrollHeight;
-  log.querySelectorAll("[data-mzday]").forEach(b=>b.onclick=()=>{ curDay=+b.dataset.mzday; closeMozart(); location.hash="plan"; renderPlan(); });
-  log.querySelectorAll("[data-mzstamp]").forEach(b=>b.onclick=()=>{ const k=b.dataset.mzstamp; closeMozart(); stampSheet(k); }); }
+      if(i>=0) el.innerHTML=wxIcon(j.daily.weather_code[i],84)+'<div><b>'+Math.round(j.daily.temperature_2m_max[i])+'°</b><span>mín '+Math.round(j.daily.temperature_2m_min[i])+'° · '+WXCODE(j.daily.weather_code[i])+(j.daily.precipitation_probability_max?' · lluvia '+j.daily.precipitation_probability_max[i]+'%':'')+'</span></div>';
+      else if(j.current) el.querySelector("span").innerHTML='mín '+w.avg[1]+'° · abril típico · <span class="live">hoy '+Math.round(j.current.temperature_2m)+'°</span>'; },0); }
+  else if(tipo==="votacion"){ const p=POLLS.find(x=>x.id===clave); if(!p) return null; const c=tally(p), mx=Math.max(1,...Object.values(c)); title="Votación"; cls="wp";
+    h='<div class="lab">Votación</div><b class="wt">'+esc(p.q)+'</b><div class="wbars">'+p.options.map(([id,l])=>'<div><span>'+esc(l)+'</span><i style="width:'+Math.round((c[id]||0)/mx*100)+'%"></i><b>'+(c[id]||0)+'</b></div>').join("")+'</div><div class="row"><a class="chip pri" href="#votar" data-mzclose>Votar</a></div>'; }
+  else if(tipo==="presupuesto"){ const mx=Math.max(...BUDGET.map(b=>b[3])); title="Presupuesto"; cls="wp";
+    h='<div class="lab">Presupuesto por persona</div><div class="wbars">'+BUDGET.map(b=>'<div><span>'+esc(b[0])+'</span><i style="width:'+Math.round(b[3]/mx*100)+'%"></i><b>'+b[2]+'–'+b[3]+' €</b></div>').join("")+'</div><p class="sub">Total ≈ '+BUDGET.reduce((a,b)=>a+b[2],0)+'–'+BUDGET.reduce((a,b)=>a+b[3],0)+' € por persona</p>'; }
+  else if(tipo==="info"){ title="Datos útiles"; cls="wi"; h='<div class="lab">Datos útiles</div>'+INFO.map(([t,l])=>'<details><summary>'+esc(t)+'</summary><ul class="wbul">'+l.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></details>').join(""); }
+  return h?{title,html:'<div class="mzcard '+cls+'">'+h+'</div>'}:null; }
+let mzHist=[];
+function mzShow(i){ const stg=$("#mzStage"), hs=$("#mzHist"); if(!stg) return; const w=mzHist[i]; if(!w) return;
+  stg.innerHTML=w.html; stg.scrollTop=0; document.querySelector(".mzov").classList.add("hasw");
+  hs.innerHTML=mzHist.map((x,j)=>'<button type="button" class="mzh'+(j===i?' on':'')+'" data-h="'+j+'">'+esc(x.title)+'</button>').join(""); hs.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>mzShow(+b.dataset.h));
+  const on=hs.querySelector(".on"); if(on) on.scrollIntoView({inline:"center",block:"nearest"});
+  stg.querySelectorAll("[data-mzday]").forEach(b=>b.onclick=()=>{ curDay=+b.dataset.mzday; closeMozart(); location.hash="plan"; renderPlan(); });
+  stg.querySelectorAll("[data-mzstamp]").forEach(b=>b.onclick=()=>{ const k=b.dataset.mzstamp; closeMozart(); stampSheet(k); });
+  stg.querySelectorAll("[data-mzimg]").forEach(b=>b.onclick=async()=>{ const d=DAYS.find(x=>x.d===+b.dataset.mzimg); mzGallery(await dayImages(d)); });
+  stg.querySelectorAll("[data-mzpimg]").forEach(b=>b.onclick=()=>{ const k=b.dataset.mzpimg; mzGallery([{src:"img/"+placeImg(k)+".webp",cap:P[k][0]}]); });
+  stg.querySelectorAll("[data-mzclose]").forEach(b=>b.onclick=()=>closeMozart()); }
+function mzWidget(tipo,clave){ const w=mzCard(tipo,clave); if(!w) return; const k=tipo+":"+clave; const ex=mzHist.findIndex(x=>x.k===k); if(ex>=0){ mzShow(ex); return; } w.k=k; mzHist.push(w); mzShow(mzHist.length-1); }
+window.__mzTest={mzWidget:(...a)=>mzWidget(...a),mzSub:(...a)=>mzSub(...a)};
+/* subtítulos en pedazos */
+let mzSubQ=[], mzSubT=null;
+function mzChunks(txt){ const words=txt.replace(/\s+/g," ").trim().split(" "); const out=[]; let cur=[];
+  words.forEach(w=>{ cur.push(w); if(cur.length>=10||(/[.!?;:]$/.test(w)&&cur.length>=4)){ out.push(cur.join(" ")); cur=[]; } }); if(cur.length) out.push(cur.join(" ")); return out; }
+function mzSub(txt,who){ const el=$("#mzSub"); if(!el) return; if(who==="user"){ el.innerHTML='<small>Tú</small> '+esc(txt); return; }
+  clearTimeout(mzSubT); mzSubQ=mzChunks(txt); const next=()=>{ const s=$("#mzSub"); if(!s||!mzSubQ.length) return; const c=mzSubQ.shift(); s.innerHTML='<span>'+esc(c)+'</span>'; mzSubT=setTimeout(next,Math.max(1600,c.split(" ").length*400)); }; next(); }
 function mzAnim(){ const fig=document.querySelector(".mzholo"); if(!fig){ mzRaf=null; return; } let v=0; try{ if(mzConv) v=mzConv.getOutputVolume(); }catch(e){}
   window.__mzv=Math.min(1,v*2.2); fig.style.setProperty("--v",window.__mzv.toFixed(3)); mzRaf=requestAnimationFrame(mzAnim); }
 async function mzStop(){ if(mzConv){ const c=mzConv; mzConv=null; try{ await c.endSession(); }catch(e){} } }
-function closeMozart(){ mzStop(); cancelAnimationFrame(mzRaf); mzRaf=null; const o=$("#mozart"); if(o) o.remove(); }
+function closeMozart(){ mzStop(); clearTimeout(mzSubT); cancelAnimationFrame(mzRaf); mzRaf=null; const o=$("#mozart"); if(o) o.remove(); }
 function openMozart(intro){ closeMozart();
   document.body.insertAdjacentHTML("beforeend",'<div id="mozart" class="mzov" role="dialog" aria-modal="true" aria-label="Mozart, su concierge"><div class="mztop"><div><b>Mozart</b><small>Su concierge vienés</small></div><button type="button" class="chip" id="mzX">Cerrar</button></div>'+
    '<div class="mzholo idle"><div class="mzbeam"></div>'+window.MOZART_HOLO()+'<div class="mzscan"></div><div class="mzbase"></div></div>'+
-   '<div class="mzstate" id="mzState">Toca para hablar con Mozart</div><div class="mzlog" id="mzLog"></div>'+
+   '<div class="mzstate" id="mzState">Toca para hablar con Mozart</div><div class="mzstage" id="mzStage"><p class="mzhint">Pregúntele lo que quiera del viaje: «¿Qué hacemos mañana?», «¿A qué hora sale el vuelo?», «¿Dónde comemos kosher?»</p></div><div class="mzhist" id="mzHist"></div><div class="mzsub" id="mzSub" aria-live="polite"></div>'+
    '<div class="mzbar"><button type="button" class="chip pri" id="mzGo">Hablar con Mozart</button><button type="button" class="chip mzmute" id="mzMute" hidden aria-pressed="false">Silenciar mi micrófono</button><input id="mzIn" placeholder="O escríbele aquí…" enterkeyhint="send"></div></div>');
   $("#mzX").addEventListener("click",closeMozart);
+  if(mzHist.length) mzShow(mzHist.length-1);
   window.__mzv=0; MZ_ORB.start(document.querySelector(".mzgl"),document.querySelector(".mzorb"),()=>window.__mzv||0,()=>document.querySelector(".mzholo.talk")?"talk":"idle");
   const holo=document.querySelector(".mzholo"), st=$("#mzState"), go=$("#mzGo"), log=$("#mzLog");
   const start=async(text)=>{ go.disabled=true; st.textContent="Mozart afina su violín…";
@@ -612,8 +641,8 @@ function openMozart(intro){ closeMozart();
       await navigator.mediaDevices.getUserMedia({audio:true});
       mzConv=await elLib.Conversation.startSession({agentId:MZ_AGENT, connectionType:"webrtc",
         dynamicVariables:{nombre:me?TRAVELERS[me].name:"viajero", grupo:me?(TRAVELERS[me].role==="tour"?"Theo y For (tour)":"Salo y Areli (congreso)"):"los cuatro", hoy:mzHoy(), votos:mzVotos()},
-        clientTools:{ mostrar_widget:({tipo,clave})=>{ mzAdd(mzCard(tipo,clave)); return "mostrado"; } },
-        onMessage:m=>{ if(!m||!m.message) return; mzAdd('<div class="msg2 '+(m.role==="user"?"tthem":"tme")+'"><small>'+(m.role==="user"?"Tú":"Mozart")+'</small><p>'+esc(m.message)+'</p></div>'); },
+        clientTools:{ mostrar_widget:({tipo,clave})=>{ mzWidget(tipo,clave); return "mostrado"; } },
+        onMessage:m=>{ if(!m||!m.message) return; mzSub(m.message,m.role==="user"?"user":"agent"); },
         onModeChange:m=>{ holo.classList.toggle("talk",m.mode==="speaking"); holo.classList.remove("idle"); st.textContent=m.mode==="speaking"?"Mozart está hablando…":(mzMuted?"Micrófono en silencio · escríbale o actívelo":"Mozart le escucha…"); },
         onDisconnect:()=>{ mzConv=null; mzMuted=false; if(go.isConnected){ const mb=$("#mzMute"); mb.hidden=true; mb.setAttribute("aria-pressed","false"); mb.textContent="Silenciar mi micrófono"; go.textContent="Hablar con Mozart"; holo.classList.add("idle"); holo.classList.remove("talk"); st.textContent="Toca para hablar con Mozart"; } },
         onError:()=>{ st.textContent="Se cayó la conexión. Intente otra vez."; } });
