@@ -316,3 +316,4 @@ nav.bar a[aria-current="page"]::after{opacity:.9}
 .trsw{display:flex;align-items:center;gap:8px;font-size:14px}.trsw input{width:20px;height:20px}
 .trimg{width:100%;max-height:240px;object-fit:cover;border-radius:16px;margin:10px 0}
 .msg2{display:block}
+.trtalk.one{grid-template-columns:1fr}

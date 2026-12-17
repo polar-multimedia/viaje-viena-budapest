@@ -480,7 +480,7 @@ function trSpeak(text,lang,done){ try{ speechSynthesis.cancel(); const u=new Spe
 async function trApi(q,from,to){ try{ const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(q.slice(0,480))+"&langpair="+from+"|"+to); const j=await r.json(); return j&&j.responseData&&j.responseData.translatedText||null; }catch(e){ return null; } }
 function trBig(text,lang){ $("#layer").insertAdjacentHTML("beforeend",'<div class="trbig" id="trBig" role="dialog" aria-modal="true"><p lang="'+lang+'">'+esc(text)+'</p><div class="row"><button type="button" class="chip pri" id="trBigHear">Escuchar</button><button type="button" class="chip" id="trBigX">Cerrar</button></div></div>');
   $("#trBigHear").addEventListener("click",()=>trSpeak(text,trVoiceFor(lang))); $("#trBigX").addEventListener("click",()=>$("#trBig").remove()); }
-function trStop(){ if(trRec){ try{ trRec.onend=null; trRec.stop(); }catch(e){} trRec=null; } trLive=false; }
+function trStop(){ try{ elStop(); }catch(e){} if(trRec){ try{ trRec.onend=null; trRec.stop(); }catch(e){} trRec=null; } trLive=false; }
 function openTrad(){ trStop(); const dl=trDayLangs(); if(!trLang||!TR.langs[trLang]) trLang=dl[0]; const L1=TR.langs[trLang];
   const order=[...dl,"en",...Object.keys(TR.langs).filter(k=>!dl.includes(k)&&k!=="en")].filter((k,i,a)=>a.indexOf(k)===i);
   sheet('<div class="lab">Traductor · '+DAYS.find(x=>x.d===curDay).w+' '+curDay+' de abril</div><h2>Español ⇄ '+L1.name+'</h2>'+
@@ -491,33 +491,38 @@ function openTrad(){ trStop(); const dl=trDayLangs(); if(!trLang||!TR.langs[trLa
   $("#sx").addEventListener("click",trStop);
   ({conv:trConv,foto:trFoto,frases:trFrases})[trTab](L1);
 }
-/* Conversación: escucha, escribe en pantalla, traduce y lo dice en voz alta */
-function trConv(L1){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition, pane=$("#trPane");
-  pane.innerHTML='<div class="trlog" id="trLog" aria-live="polite">'+(trLog.length?'':'<p class="sub">Toca el botón de quien va a hablar. Lo que escuche aparece escrito, traducido, y se dice en voz alta en el otro idioma.</p>')+'</div>'+
+/* Conversación con el intérprete de IA (agente de ElevenLabs con la voz de Polar) */
+const EL_AGENT="agent_9801ma0pw91se29vkw85dcxhbrn9"; let elConv=null, elLib=null;
+const LNAME={de:"alemán",hu:"húngaro",sk:"eslovaco",nl:"neerlandés",en:"inglés"};
+async function elStop(){ if(elConv){ const c=elConv; elConv=null; try{ await c.endSession(); }catch(e){} } }
+function trConv(L1){ const pane=$("#trPane"), d=DAYS.find(x=>x.d===curDay), place=(EX[exZone(d)]||{}).name||d.cityName;
+  pane.innerHTML='<div class="trlog" id="trLog" aria-live="polite">'+(trLog.length?'':'<p class="sub">Toca el botón y hablen con naturalidad. Lo que diga en español lo dice en '+LNAME[trLang]+', y lo que le digan se lo dice en español. Todo queda escrito aquí.</p>')+'</div>'+
    '<div class="trnow" id="trNow"></div>'+
-   (SR?'<div class="trtalk"><button type="button" class="chip pri" data-talk="es">Yo hablo<small>Español</small></button><button type="button" class="chip pri" data-talk="'+trLang+'">Ellos hablan<small>'+L1.name+'</small></button></div>'+
-   '<div class="row"><label class="trsw"><input type="checkbox" id="trSpk" '+(trSpeakOn?'checked':'')+'> Decir la traducción en voz alta</label></div>'+
-   '<div class="row"><button type="button" class="chip" id="trLiveBtn">Subtítulos en vivo de lo que oigo</button><button type="button" class="chip" id="trClear">Borrar</button></div>'
-   :'<p class="sub">Este navegador no deja usar el micrófono para dictar. En iPhone usa Safari; en Android, Chrome.</p>')+
-   '<div class="trbox"><textarea id="trIn" rows="2" placeholder="O escribe aquí en español…"></textarea></div>';
-  const logEl=$("#trLog"), now=$("#trNow");
-  const draw=()=>{ if(!trLog.length) return; logEl.innerHTML=trLog.map((m,i)=>'<div class="msg2 '+(m.from==="es"?"tme":"tthem")+'"><small>'+(m.from==="es"?"Tú":"Ellos")+'</small><p>'+esc(m.text)+'</p><p class="tr" lang="'+m.to+'">'+esc(m.tr||"…")+'</p>'+(m.tr?'<button type="button" class="mini-b" data-say="'+i+'">Repetir</button>'+(m.from==="es"?'<button type="button" class="mini-b" data-big="'+i+'">En grande</button>':''):'')+'</div>').join(""); logEl.scrollTop=logEl.scrollHeight;
-    logEl.querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>{ const m=trLog[+b.dataset.say]; trSpeak(m.tr,trVoiceFor(m.to)); }));
-    logEl.querySelectorAll("[data-big]").forEach(b=>b.addEventListener("click",()=>{ const m=trLog[+b.dataset.big]; trBig(m.tr,m.to); })); };
-  const add=async(text,from)=>{ const to=from==="es"?trLang:"es", m={text,from,to,tr:null}; trLog.push(m); draw(); m.tr=await trApi(text,from,to)||"(sin conexión para traducir)"; draw(); if(trSpeakOn&&!trLive) trSpeak(m.tr,trVoiceFor(to)); };
+   '<div class="trtalk one"><button type="button" class="chip pri" id="elGo">'+(elConv?'Terminar intérprete':'Iniciar intérprete')+'<small>Español ⇄ '+L1.name+'</small></button></div>'+
+   '<div class="row"><button type="button" class="chip" id="elMute" '+(elConv?'':'hidden')+'>Silenciar micrófono</button><button type="button" class="chip" id="trClear">Borrar</button></div>'+
+   '<div class="trbox"><textarea id="trIn" rows="2" placeholder="O escribe aquí en español y toca Enter…"></textarea></div>';
+  const logEl=$("#trLog"), now=$("#trNow"), go=$("#elGo"), mute=$("#elMute");
+  const draw=()=>{ if(!trLog.length) return; logEl.innerHTML=trLog.map(m=>'<div class="msg2 '+(m.role==="user"?"tthem":"tme")+'"><small>'+(m.role==="user"?"Se escuchó":"Intérprete")+'</small><p class="'+(m.role==="user"?"":"tr")+'">'+esc(m.text)+'</p>'+(m.role!=="user"?'<button type="button" class="mini-b" data-big="'+esc(m.text)+'">En grande</button>':'')+'</div>').join(""); logEl.scrollTop=logEl.scrollHeight;
+    logEl.querySelectorAll("[data-big]").forEach(b=>b.addEventListener("click",()=>trBig(b.dataset.big,trLang))); };
   draw();
-  const inp=$("#trIn"); inp.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); const q=inp.value.trim(); if(q){ inp.value=""; add(q,"es"); } } });
-  if(!SR) return;
-  $("#trSpk").addEventListener("change",e=>{ trSpeakOn=e.target.checked; });
+  const start=async()=>{ go.disabled=true; now.textContent="Conectando con el intérprete…";
+    try{ if(!elLib) elLib=await import("https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.39.0/+esm");
+      await navigator.mediaDevices.getUserMedia({audio:true});
+      elConv=await elLib.Conversation.startSession({agentId:EL_AGENT, connectionType:"webrtc",
+        dynamicVariables:{nombre:me?TRAVELERS[me].name:"viajero", lugar:place, idioma:LNAME[trLang]},
+        onMessage:m=>{ if(!m||!m.message) return; trLog.push({role:m.role==="user"?"user":"agent",text:m.message}); if($("#trLog")) draw(); },
+        onModeChange:m=>{ const n=$("#trNow"); if(n) n.textContent=m.mode==="speaking"?"Hablando…":"Escuchando…"; },
+        onDisconnect:()=>{ elConv=null; const g=$("#elGo"); if(g){ g.firstChild.textContent="Iniciar intérprete"; $("#elMute").hidden=true; $("#trNow").textContent=""; } },
+        onError:()=>{ const n=$("#trNow"); if(n) n.textContent="Hubo un problema con la conexión. Intenta de nuevo."; } });
+      go.firstChild.textContent="Terminar intérprete"; mute.hidden=false; now.textContent="Escuchando…";
+    }catch(e){ elConv=null; now.textContent=e&&e.name==="NotAllowedError"?"Permite el micrófono para usar el intérprete.":"No se pudo conectar. Revisa tu internet e intenta de nuevo."; }
+    go.disabled=false; };
+  go.addEventListener("click",async()=>{ if(elConv){ await elStop(); go.firstChild.textContent="Iniciar intérprete"; mute.hidden=true; now.textContent=""; } else start(); });
+  let muted=false; mute.addEventListener("click",()=>{ muted=!muted; try{ elConv&&elConv.setMicMuted(muted); }catch(e){} mute.textContent=muted?"Activar micrófono":"Silenciar micrófono"; });
   $("#trClear").addEventListener("click",()=>{ trLog=[]; logEl.innerHTML=""; });
-  const listen=(lang,btn,continuous)=>{ trStop(); speechSynthesis.cancel(); const r=new SR(); trRec=r; r.lang=trVoiceFor(lang); r.interimResults=true; r.continuous=!!continuous;
-    if(btn) btn.classList.add("on"); now.textContent="Escuchando…";
-    r.onresult=e=>{ let fin="", tmp=""; for(let i=e.resultIndex;i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) fin+=t; else tmp+=t; } now.textContent=tmp||""; if(fin.trim()) add(fin.trim(),lang); };
-    r.onerror=ev=>{ now.textContent=ev.error==="not-allowed"?"Permite el micrófono para usar la conversación.":""; };
-    r.onend=()=>{ if(btn) btn.classList.remove("on"); if(trLive&&trRec===r){ try{ r.start(); }catch(e){} return; } trRec=null; now.textContent=""; };
-    try{ r.start(); }catch(e){} };
-  document.querySelectorAll("[data-talk]").forEach(b=>b.addEventListener("click",()=>{ if(b.classList.contains("on")){ trStop(); return; } listen(b.dataset.talk,b,false); }));
-  $("#trLiveBtn").addEventListener("click",e=>{ const b=e.currentTarget; if(trLive){ trStop(); b.textContent="Subtítulos en vivo de lo que oigo"; b.classList.remove("pri"); now.textContent=""; return; } listen(trLang,null,true); trLive=true; b.textContent="Detener subtítulos"; b.classList.add("pri"); });
+  const inp=$("#trIn"); inp.addEventListener("keydown",async e=>{ if(e.key!=="Enter"||e.shiftKey) return; e.preventDefault(); const q=inp.value.trim(); if(!q) return; inp.value="";
+    if(elConv){ try{ elConv.sendUserMessage(q); }catch(err){} return; }
+    trLog.push({role:"user",text:q}); draw(); const t=await trApi(q,"es",trLang); trLog.push({role:"agent",text:t||"(sin conexión para traducir)"}); draw(); if(t) trSpeak(t,trVoiceFor(trLang)); });
 }
 /* Foto de un letrero: lee el texto (OCR en el teléfono) y lo traduce */
 function trLoadOcr(){ return window.Tesseract?Promise.resolve():new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); }); }
