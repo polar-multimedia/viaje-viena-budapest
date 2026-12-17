@@ -81,7 +81,19 @@ window.MZ_ORB = (function(){
     const x=cv2.getContext("2d"), W=cv2.width, H=cv2.height, cx=W/2, cy=H/2, Rr=W*0.305, glyph=["♪","♫","♩","♬"];
 
     const hc=null, hx=null; { const hh=cv2.parentNode.querySelector(".mzhair"); if(hh) hh.style.display="none"; }
-    const NP=2200, PT=[]; for(let i=0;i<NP;i++){ const y=1-2*(i+.5)/NP, r=Math.sqrt(1-y*y), th=i*2.399963; PT.push({x:Math.cos(th)*r,y,z:Math.sin(th)*r,j:Math.random()*6.28,k:.6+Math.random()*.8,c:Math.random()}); }
+    const NP=5200, PT=[]; for(let i=0;i<NP;i++){ const y=1-2*Math.random(), r=Math.sqrt(1-y*y), th=Math.random()*6.283; PT.push({x:Math.cos(th)*r,y,z:Math.sin(th)*r,rad:.8+Math.pow(Math.random(),.6)*.3,j:Math.random()*6.28,k:.6+Math.random()*.8,c:Math.random(),f:.4+Math.random()*1.2}); }
+    const ST=[]; for(let i=0;i<700;i++){ const y=1-2*Math.random(), r=Math.sqrt(1-y*y), th=Math.random()*6.283; ST.push({x:Math.cos(th)*r,y,z:Math.sin(th)*r,rad:1.08+Math.random()*.5,j:Math.random()*6.28,c:Math.random()}); }
+    const QT=[]; for(let i=0;i<1700;i++){ const u=Math.pow(Math.random(),.9); QT.push({u,o:(Math.random()*2-1)*Math.sqrt(Math.random()),j:Math.random()*6.28,c:Math.random()}); }
+    const WG=[], BW=[]; { const S=W/100, oc=document.createElement("canvas").getContext("2d");
+      const cap=new Path2D("M19.5 49 C 17 30, 32 16.5, 51 16.5 C 70 16.5, 83.5 28, 82 47 C 81.5 55, 79 60, 75.5 62 L 69 53 C 66 41, 57 34.5, 46 34 C 34 34, 25 41, 19.5 49 Z");
+      const strokes=["M24 42 C 30 29, 44 22, 60 23 C 70 24, 78 31, 80 41","M28 38 C 36 28, 48 25, 62 27 C 71 29, 77 35, 78.5 44","M33 35.5 C 41 29, 52 28, 64 31 C 71 33, 75 38, 76 47","M22 46 C 27 33, 40 25, 56 25.5","M40 20 C 52 18, 64 20, 74 27"].map(d=>new Path2D(d));
+      const roll=(ex,ey,rx,ry)=>{ const p=new Path2D(); p.ellipse(ex,ey,rx,ry,0,0,6.283); return p; }; const rolls=[roll(73,47.5,8.6,4),roll(72,55.5,8,3.8)];
+      let n=0; while(n<3400){ const X=15+Math.random()*72, Y=14+Math.random()*50; let hit=oc.isPointInPath(cap,X,Y), rl=false; for(const r of rolls) if(oc.isPointInPath(r,X,Y)){hit=true;rl=true;}
+        if(!hit) continue; let st=false; oc.lineWidth=1.1; for(const k of strokes) if(oc.isPointInStroke(k,X,Y)) st=true; for(const r of rolls){ oc.lineWidth=1; if(oc.isPointInStroke(r,X,Y)) st=true; }
+        WG.push({x:X*S,y:Y*S,b:st?1:rl?.7:.45+Math.random()*.25,j:Math.random()*6.28}); n++; }
+      const bx=74, by=60.5; const lp=(cx0,cy0,rx,ry,rot)=>{ const p=new Path2D(); p.ellipse(cx0,cy0,rx,ry,rot,0,6.283); return p; };
+      const parts=[lp(bx-4.2,by-.6,4.2,2.3,-.25),lp(bx+4.2,by-.6,4.2,2.3,.25),lp(bx,by,1.5,1.5,0),lp(bx-1.8,by+3.2,1,3,.35),lp(bx+1.8,by+3.2,1,3,-.35)];
+      n=0; while(n<700){ const X=bx-9+Math.random()*18, Y=by-4+Math.random()*10; let side=0,hit=false; parts.forEach((q,ix)=>{ if(oc.isPointInPath(q,X,Y)){hit=true; side=ix;} }); if(!hit) continue; BW.push({x:X*S,y:Y*S,dx:(X-bx)*S,s:side,j:Math.random()*6.28}); n++; } }
     const RX=cx+Rr*.74, RY=cy+Rr*.14, NS=150, SEG=18, strands=[];
     for(let i=0;i<NS;i++){ const len=Rr*(.75+Math.random()*.45), sl=len/SEG, ox=(Math.random()-.5)*Rr*.14, oy=(Math.random()-.5)*Rr*.08, fan=(Math.random()-.5), ph=Math.random()*6.28, clump=(i%7)/7;
       const pts=[]; for(let k=0;k<=SEG;k++) pts.push({x:RX+ox+k*sl*.35,y:RY+oy+k*sl*.94,px:RX+ox+k*sl*.35,py:RY+oy+k*sl*.94});
@@ -100,15 +112,30 @@ window.MZ_ORB = (function(){
       sm+=((talk?v:0)-sm)*.18; ss+=((talk?1:0)-ss)*.05; hair(t,talk,sm);
       if(prog){ gl.viewport(0,0,cvGL.width,cvGL.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(uR,cvGL.width,cvGL.height); gl.uniform1f(uT,t); gl.uniform1f(uV,sm); gl.uniform1f(uS,ss); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
       x.clearRect(0,0,W,H);
-      { const ry=t*.35, rxa=.32+Math.sin(t*.4)*.08, cy1=Math.cos(ry), sy1=Math.sin(ry), cx1=Math.cos(rxa), sx1=Math.sin(rxa), br=1+Math.sin(t*1.6)*.018;
+      { const ry=t*.22+Math.sin(t*.31)*.4, rxa=.3+Math.sin(t*.4)*.1, c1=Math.cos(ry), s1=Math.sin(ry), c2=Math.cos(rxa), s2=Math.sin(rxa), br=1+Math.sin(t*1.6)*.02;
+        const fl=.88+.12*Math.sin(t*23)*Math.sin(t*7.3), gy=(Math.random()<.04?(Math.random()*H):-99), gx=(Math.random()-.5)*14;
+        const dot=(px,py,r,col,a)=>{ if(Math.abs(py-gy)<10) px+=gx; x.fillStyle="rgba("+col+","+(a*fl).toFixed(3)+")"; const z=r*1.5; x.fillRect(px-z/2,py-z/2,z,z); };
         x.globalCompositeOperation="lighter";
-        for(const q of PT){ let X=q.x*cy1+q.z*sy1, Z=-q.x*sy1+q.z*cy1, Y=q.y*cx1-Z*sx1; Z=q.y*sx1+Z*cx1;
-          const n=Math.sin(q.x*5+t*5.5)*Math.sin(q.y*6-t*4.2)+Math.sin(q.z*7+t*7+q.j)*.6;
-          const d=br + sm*(.16*n + .1*q.k*Math.sin(t*14+q.j)) + ss*.015*Math.sin(t*3+q.j);
-          const per=1/(1-Z*.18), px=cx+X*Rr*d*per, py=cy+Y*Rr*d*per, dep=(Z+1)/2;
-          const al=(.12+dep*.75)*(.75+sm*.5), sz=(.9+dep*1.8+sm*q.k*1.2)*per;
-          const L=.72+dep*.28+sm*.08, pk=q.c<.35?1:q.c<.7?.45:0, rr=Math.min(255,Math.round((214+pk*30)*L)), gg=Math.min(255,Math.round((214-pk*38)*L)), bb=Math.min(255,Math.round((222-pk*14)*L));
-          x.fillStyle="rgba("+rr+","+gg+","+bb+","+al.toFixed(3)+")"; x.beginPath(); x.arc(px,py,sz,0,6.283); x.fill(); }
+        const sph=(q,extra)=>{ const dx=Math.sin(t*.7*q.f+q.j)*.07, dy=Math.cos(t*.9*q.f+q.j*1.3)*.07, dz=Math.sin(t*.5*q.f+q.j*2.1)*.07;
+          let X0=q.x+dx, Y0=q.y+dy, Z0=q.z+dz; let X=X0*c1+Z0*s1, Z=-X0*s1+Z0*c1, Y=Y0*c2-Z*s2; Z=Y0*s2+Z*c2;
+          const n=Math.sin(q.x*5+t*5.5)*Math.sin(q.y*6-t*4.2)+Math.sin(q.z*7+t*7+q.j)*.6; const d=q.rad*br+sm*(.22*n+.12*(q.k||1)*Math.sin(t*13+q.j))+extra;
+          const per=1/(1-Z*.18); return [cx+X*Rr*d*per, cy+Y*Rr*d*per, (Z+1)/2, per]; };
+        for(const q of PT){ const [px,py,dep,per]=sph(q,0); const L=.7+dep*.3+sm*.1, pk=q.c<.33?1:q.c<.66?.4:0;
+          dot(px,py,(.8+dep*1.5+sm*q.k)*per, Math.min(255,(214+pk*34)*L|0)+","+Math.min(255,(214-pk*40)*L|0)+","+Math.min(255,(224-pk*14)*L|0), (.14+dep*.75)*(.8+sm*.4)); }
+        for(const q of ST){ const [px,py,dep]=sph(q,Math.sin(t*.6+q.j)*.15+sm*.3); dot(px,py,.8+dep, q.c<.4?"255,190,220":"220,224,235", .08+dep*.25); }
+        // peluca de puntos
+        const bob=Math.sin(t*1.25)*Rr*.012, tw=sm*2.2;
+        for(const q of WG){ const px=q.x+Math.sin(t*2.1+q.j)*.9+Math.sin(t*17+q.j)*tw, py=q.y+bob+Math.cos(t*1.7+q.j)*.9+Math.cos(t*15+q.j)*tw;
+          dot(px,py,.8+q.b*1.3, q.b>.9?"250,251,255":q.j<1.2?"255,214,232":"222,226,236", (.18+q.b*.55)); }
+        // coletita de puntos
+        { const sw=Math.sin(t*1.3)*.07+sm*Math.sin(t*9)*.09, rx0=W*.755, ry0=H*.62+bob;
+          for(const q of QT){ const u=q.u, ang=.62+sw*u*1.8, L=Rr*.68*u, bx=rx0+Math.sin(ang)*L*.75+Math.sin(u*3.1+t*1.1)*Rr*.05, by=ry0+Math.cos(ang)*L;
+            const wd=Rr*(.19*(1-u*.7))*(1+sm*.15), px=bx+Math.cos(ang)*q.o*wd+Math.sin(t*6+q.j)*(1+sm*2), py=by-Math.sin(ang)*q.o*wd*.4+Math.cos(t*5+q.j);
+            dot(px,py,1+(1-u)*1.5, q.c<.3?"255,196,220":"228,231,240", (.35+.5*(1-Math.abs(q.o)))*(1-u*.35)); } }
+        // moño azul de puntos
+        { const wv=Math.sin(t*2.8)*.06+sm*Math.sin(t*11)*.12;
+          for(const q of BW){ const px=q.x+q.dx*wv*.6+Math.sin(t*3+q.j)*.7, py=q.y+bob+Math.abs(q.dx)*wv*.5+Math.cos(t*2.6+q.j)*.7;
+            dot(px,py,q.s==2?1.8:1.4, q.s==2?"170,195,255":"105,140,255", .55); } }
         x.globalCompositeOperation="source-over"; }
       x.shadowBlur=0;
       if(talk&&Math.random()<sm*.45+.02) notes.push({x:cx+(Math.random()-.5)*Rr*1.6,y:cy-Rr*.5,vy:-(.8+Math.random()*1.6),vx:(Math.random()-.5),a:1,r:(Math.random()-.5)*.6,g:glyph[Math.random()*4|0],s:22+Math.random()*20});

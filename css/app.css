@@ -442,3 +442,4 @@ nav.bar .in{grid-template-columns:repeat(3,1fr) 66px repeat(3,1fr)}
 .mznav:active{transform:scale(.95)}
 .mzfab{display:none!important}
 nav.bar a{font-size:10px}
+.mzc .mzwig,.mzc .mzbowwrap{display:none!important}
