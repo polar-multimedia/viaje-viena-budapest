@@ -2,7 +2,7 @@
 "use strict";
 const T = window.TRIP, PASS = window.PASSPORT;
 const {TRAVELERS,WHOK,P,NEAR,HI,BG,OPTBG,WX,DAYWX,FLIGHTS,SEATS,DAYS,OPTROUTES,DEFOPT,HOTELS,OPERA,POLLS,EX,EXCAT,BUDGET,INFO} = T;
-const ALLK = ["theo","fortuna","salo","arel"];
+const ALLK = ["theo","arel","fortuna","salo"];
 const CITYCOL = {vie:"var(--vie)", bud:"var(--bud)", reg:"var(--reg)"};
 const CITYHEX = {vie:"#b9a7ff", bud:"#5fe0c2", reg:"#ffc46b"};
 
