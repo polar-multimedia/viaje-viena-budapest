@@ -430,3 +430,15 @@ body:has(.mzov) .trfab{display:none}
   .app{height:100%;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;max-width:none;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .app::-webkit-scrollbar{display:none}
 }
+
+/* Mozart al centro del menú */
+nav.bar .in{grid-template-columns:repeat(3,1fr) 66px repeat(3,1fr)}
+.mznav{position:relative;align-self:center;justify-self:center;width:66px;height:66px;margin-top:-30px;border-radius:50%;padding:0;cursor:pointer;font:inherit;color:#fff;
+  border:1px solid rgba(255,255,255,.45);background:radial-gradient(80% 80% at 50% 30%,#2a2540 0%,#0b0d18 75%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 4px rgba(14,18,26,.85),0 0 22px rgba(255,170,210,.35),0 10px 24px rgba(0,0,0,.5)}
+.mznav canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+.mznav span{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font-size:10.5px;font-weight:700;white-space:nowrap;color:rgba(255,255,255,.85)}
+.mznav::before{content:"";position:absolute;left:62%;top:58%;width:16px;height:9px;border-radius:50%;background:radial-gradient(circle at 30% 40%,#8fb0ff,#2f4fd0);box-shadow:-7px 0 0 -1px #4d6be6,7px 0 0 -1px #4d6be6;z-index:1;transform:rotate(-8deg)}
+.mznav:active{transform:scale(.95)}
+.mzfab{display:none!important}
+nav.bar a{font-size:10px}
